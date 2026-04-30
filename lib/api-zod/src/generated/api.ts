@@ -79,3 +79,37 @@ export const GetScanHistoryResponse = zod.array(GetScanHistoryResponseItem);
 export const DeleteScanParams = zod.object({
   id: zod.coerce.number(),
 });
+
+/**
+ * @summary Get community-reported scams
+ */
+export const getReportsQueryLimitDefault = 20;
+
+export const GetReportsQueryParams = zod.object({
+  limit: zod.coerce.number().default(getReportsQueryLimitDefault),
+});
+
+export const GetReportsResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.enum(["link", "message"]),
+  content: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const GetReportsResponse = zod.array(GetReportsResponseItem);
+
+/**
+ * @summary Report a scam to protect other users
+ */
+export const createReportBodyContentMax = 5000;
+
+export const CreateReportBody = zod.object({
+  type: zod.enum(["link", "message"]),
+  content: zod.string().min(1).max(createReportBodyContentMax),
+});
+
+export const CreateReportResponse = zod.object({
+  id: zod.number(),
+  type: zod.enum(["link", "message"]),
+  content: zod.string(),
+  createdAt: zod.coerce.date(),
+});

@@ -17,8 +17,13 @@ TrustShield AI — a personal scam scanner for everyday users. Paste any suspici
 
 ## Features
 
-- **Scan** — Tabs for Link or Message; AI verdict with confidence bar, red flags list, and plain-language advice
-- **History** — Scrollable list of past scans, each expandable for full detail; delete individual scans or clear all
+- **Scan** — Single smart input that auto-detects link vs. message; live red-flag warnings as you type; ⌘/Ctrl+Enter to scan; AI verdict with confidence bar, threats, and advice; Report-this-scam and Protect-family actions on the result
+- **Security Score** — 0-100 score (Strong ≥80, Watchful ≥50, At Risk <50) calculated from scan history, displayed at the top of Scan
+- **Alerts** — Curated trending scams plus a live "Reported by users" feed
+- **Learn** — Six core safety rules in a card grid
+- **History** — Past scans with expand/delete/clear
+- **Push-like alerts** — One-shot welcome toast on app load (per session) highlighting current threats
+- **AI fallback** — If the AI service is unreachable, the scan still completes with a CAUTION verdict and safe-default advice instead of failing
 
 ## Endpoints
 
@@ -26,10 +31,13 @@ TrustShield AI — a personal scam scanner for everyday users. Paste any suspici
 - `GET /api/history` — List recent scans
 - `DELETE /api/history` — Clear all history
 - `DELETE /api/history/:id` — Delete a single scan
+- `GET /api/reports` — Community-reported scams
+- `POST /api/reports` — Report a scam to the community feed
 
 ## DB Tables
 
 - `scans` — Saved scan results (type, content, verdict, confidence, summary, advice, threats[])
+- `reports` — User-submitted scam reports (type, content)
 
 ## Key Commands
 

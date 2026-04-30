@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCreateScan, getGetScanHistoryQueryKey } from "@workspace/api-client-react";
+import {
+  useCreateScan,
+  useCreateReport,
+  getGetScanHistoryQueryKey,
+  getGetReportsQueryKey,
+} from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import { SecurityScore } from "@/components/security-score";
+import { detectType, findRedFlags, type ScanType } from "@/lib/scam-detect";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -15,9 +22,10 @@ import {
   Loader2,
   Lightbulb,
   AlertCircle,
+  Flag,
+  Heart,
+  Check,
 } from "lucide-react";
-
-type ScanType = "link" | "message";
 
 const VERDICT_META = {
   SAFE: {
@@ -46,22 +54,36 @@ const VERDICT_META = {
   },
 } as const;
 
+const FAMILY_MESSAGE =
+  "⚠ Be careful of scams. Never share your OTP or banking details with anyone — banks will never ask. If you're unsure about a link or message, check it with TrustShield AI before tapping or replying. ❤";
+
 export default function ScanPage() {
-  const [type, setType] = useState<ScanType>("link");
   const [content, setContent] = useState("");
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
-  const { mutate, data: result, isPending, reset } = useCreateScan();
+  const { mutate: scan, data: result, isPending, reset } = useCreateScan();
+
+  const detectedType: ScanType = useMemo(
+    () => (content.trim() ? detectType(content) : "message"),
+    [content],
+  );
+  const redFlags = useMemo(
+    () => (content.trim().length > 5 ? findRedFlags(content) : []),
+    [content],
+  );
 
   const handleScan = () => {
     setError(null);
-    if (!content.trim()) {
+    const trimmed = content.trim();
+    if (!trimmed) {
       setError("Please paste a link or message to scan.");
       return;
     }
-    mutate(
-      { data: { type, content: content.trim() } },
+    const type = detectType(trimmed);
+    scan(
+      { data: { type, content: trimmed } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetScanHistoryQueryKey() });
@@ -69,8 +91,15 @@ export default function ScanPage() {
         onError: () => {
           setError("Could not complete the scan. Please try again in a moment.");
         },
-      }
+      },
     );
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      handleScan();
+    }
   };
 
   const handleNew = () => {
@@ -79,15 +108,13 @@ export default function ScanPage() {
     reset();
   };
 
-  const placeholder =
-    type === "link"
-      ? "https://example.com/verify-account..."
-      : "Paste the SMS, WhatsApp, or email message you want to check...";
-
   return (
     <div className="space-y-8">
       <div className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight mb-3" data-testid="text-page-title">
+        <h1
+          className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight mb-3"
+          data-testid="text-page-title"
+        >
           Is it a scam?
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
@@ -98,44 +125,50 @@ export default function ScanPage() {
       <SecurityScore />
 
       <Card className="border-border bg-card">
-        <CardContent className="p-5 sm:p-6 space-y-5">
-          <div className="flex gap-2 p-1 bg-muted/50 rounded-lg">
-            <button
-              type="button"
-              onClick={() => setType("link")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                type === "link"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-              data-testid="button-tab-link"
-            >
-              <Link2 className="h-4 w-4" />
-              Link
-            </button>
-            <button
-              type="button"
-              onClick={() => setType("message")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                type === "message"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-              data-testid="button-tab-message"
-            >
-              <MessageSquare className="h-4 w-4" />
-              Message
-            </button>
+        <CardContent className="p-5 sm:p-6 space-y-4">
+          <div className="relative">
+            <Textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Paste a link, SMS, WhatsApp, or email message…"
+              className="min-h-[140px] resize-none text-base pr-32"
+              disabled={isPending}
+              data-testid="input-scan-content"
+            />
+            {content.trim() && (
+              <Badge
+                variant="outline"
+                className="absolute top-3 right-3 bg-background/80 border-border text-xs gap-1.5"
+                data-testid="badge-detected-type"
+              >
+                {detectedType === "link" ? (
+                  <>
+                    <Link2 className="h-3 w-3" /> Link detected
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="h-3 w-3" /> Message detected
+                  </>
+                )}
+              </Badge>
+            )}
           </div>
 
-          <Textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder={placeholder}
-            className="min-h-[140px] resize-none text-base"
-            disabled={isPending}
-            data-testid="input-scan-content"
-          />
+          {redFlags.length > 0 && !result && (
+            <div
+              className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200"
+              data-testid="warning-red-flags"
+            >
+              <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="font-medium">Common scam patterns detected</p>
+                <p className="text-amber-200/80 text-xs mt-0.5">
+                  Suspicious words: {redFlags.join(", ")}
+                </p>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="flex items-start gap-2 p-3 rounded-md bg-red-500/10 border border-red-500/30 text-sm text-red-300">
@@ -155,7 +188,7 @@ export default function ScanPage() {
               {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Analyzing...
+                  Analyzing…
                 </>
               ) : (
                 <>Scan now</>
@@ -167,17 +200,90 @@ export default function ScanPage() {
               </Button>
             )}
           </div>
+          <p className="text-xs text-muted-foreground text-center">
+            Tip: press <kbd className="px-1.5 py-0.5 rounded bg-muted text-foreground/80 font-mono text-[10px]">⌘ Enter</kbd> to scan instantly
+          </p>
         </CardContent>
       </Card>
 
-      {result && !isPending && <VerdictResult scan={result} />}
+      {result && !isPending && (
+        <VerdictResult
+          scan={result}
+          onReport={() => {
+            queryClient.invalidateQueries({ queryKey: getGetReportsQueryKey() });
+          }}
+          onShareFamily={() => {
+            void navigator.clipboard.writeText(FAMILY_MESSAGE);
+            toast({
+              title: "Message copied",
+              description: "Paste it in WhatsApp or SMS to protect your family.",
+            });
+          }}
+        />
+      )}
+
+      {!result && (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void navigator.clipboard.writeText(FAMILY_MESSAGE);
+              toast({
+                title: "Message copied",
+                description: "Paste it in WhatsApp or SMS to protect your family.",
+              });
+            }}
+            data-testid="button-protect-family"
+            className="gap-2"
+          >
+            <Heart className="h-4 w-4 text-pink-400" />
+            Protect family — copy a warning to share
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
-function VerdictResult({ scan }: { scan: { verdict: string; confidence: number; summary: string; advice: string; threats: string[] } }) {
-  const verdict = (VERDICT_META[scan.verdict as keyof typeof VERDICT_META] ?? VERDICT_META.CAUTION);
+function VerdictResult({
+  scan,
+  onReport,
+  onShareFamily,
+}: {
+  scan: { id: number; type: string; content: string; verdict: string; confidence: number; summary: string; advice: string; threats: string[] };
+  onReport: () => void;
+  onShareFamily: () => void;
+}) {
+  const verdict = VERDICT_META[scan.verdict as keyof typeof VERDICT_META] ?? VERDICT_META.CAUTION;
   const Icon = verdict.icon;
+  const { toast } = useToast();
+  const [reported, setReported] = useState(false);
+
+  const { mutate: report, isPending: reporting } = useCreateReport();
+
+  const handleReport = () => {
+    report(
+      { data: { type: scan.type as ScanType, content: scan.content } },
+      {
+        onSuccess: () => {
+          setReported(true);
+          onReport();
+          toast({
+            title: "Reported to protect others",
+            description: "Thanks — your report is now visible on the Alerts page.",
+          });
+        },
+        onError: () => {
+          toast({
+            title: "Could not submit report",
+            description: "Please try again in a moment.",
+            variant: "destructive",
+          });
+        },
+      },
+    );
+  };
 
   return (
     <Card className={`${verdict.cardClass} border-2`} data-testid="card-verdict">
@@ -188,14 +294,18 @@ function VerdictResult({ scan }: { scan: { verdict: string; confidence: number; 
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <Badge className={`${verdict.badgeClass} border text-sm font-semibold px-2.5 py-0.5`} data-testid="badge-verdict">
+              <Badge
+                className={`${verdict.badgeClass} border text-sm font-semibold px-2.5 py-0.5`}
+                data-testid="badge-verdict"
+              >
                 {verdict.label}
               </Badge>
-              <span className="text-sm text-muted-foreground">
-                {scan.confidence}% confidence
-              </span>
+              <span className="text-sm text-muted-foreground">{scan.confidence}% confidence</span>
             </div>
-            <p className="text-base text-foreground font-medium leading-snug" data-testid="text-summary">
+            <p
+              className="text-base text-foreground font-medium leading-snug"
+              data-testid="text-summary"
+            >
               {scan.summary}
             </p>
           </div>
@@ -238,11 +348,47 @@ function VerdictResult({ scan }: { scan: { verdict: string; confidence: number; 
           <Lightbulb className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-foreground">What to do</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed" data-testid="text-advice">
+            <p
+              className="text-sm text-muted-foreground leading-relaxed"
+              data-testid="text-advice"
+            >
               {scan.advice}
             </p>
           </div>
         </div>
+
+        {scan.verdict !== "SAFE" && (
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <Button
+              onClick={handleReport}
+              disabled={reporting || reported}
+              variant="outline"
+              className="flex-1 gap-2"
+              data-testid="button-report"
+            >
+              {reported ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-400" />
+                  Reported
+                </>
+              ) : (
+                <>
+                  <Flag className="h-4 w-4 text-red-400" />
+                  Report this scam
+                </>
+              )}
+            </Button>
+            <Button
+              onClick={onShareFamily}
+              variant="outline"
+              className="flex-1 gap-2"
+              data-testid="button-protect-family"
+            >
+              <Heart className="h-4 w-4 text-pink-400" />
+              Protect family
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

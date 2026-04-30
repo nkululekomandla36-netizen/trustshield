@@ -16,25 +16,25 @@ function calculateScore(scans: Scan[]): number {
   return Math.max(0, Math.min(100, score));
 }
 
-function getScoreMeta(score: number) {
-  if (score >= 70) {
+function getStatus(score: number) {
+  if (score >= 80) {
     return {
       label: "Strong",
       icon: ShieldCheck,
       color: "text-emerald-400",
       bar: "bg-emerald-400",
       bg: "bg-emerald-500/5 border-emerald-500/30",
-      message: "Your scanning habits are protecting you well.",
+      message: "You're scanning carefully and staying protected.",
     };
   }
-  if (score >= 40) {
+  if (score >= 50) {
     return {
       label: "Watchful",
       icon: Shield,
       color: "text-amber-400",
       bar: "bg-amber-400",
       bg: "bg-amber-500/5 border-amber-500/30",
-      message: "Stay alert — you're seeing some risky messages.",
+      message: "Stay alert — keep checking suspicious messages.",
     };
   }
   return {
@@ -55,7 +55,7 @@ export function SecurityScore() {
   }
 
   const score = calculateScore(data);
-  const meta = getScoreMeta(score);
+  const meta = getStatus(score);
   const Icon = meta.icon;
 
   return (
@@ -70,7 +70,9 @@ export function SecurityScore() {
               <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
                 Security Score
               </span>
-              <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
+              <span className={`text-xs font-semibold ${meta.color}`} data-testid="text-score-status">
+                {meta.label}
+              </span>
             </div>
             <div className="flex items-baseline gap-1.5 mb-2">
               <span className="text-2xl font-bold text-foreground tabular-nums" data-testid="text-score-value">

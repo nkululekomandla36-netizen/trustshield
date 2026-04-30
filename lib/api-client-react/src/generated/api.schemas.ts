@@ -61,6 +61,41 @@ export interface Scan {
   createdAt: string;
 }
 
+export type ReportRequestType =
+  (typeof ReportRequestType)[keyof typeof ReportRequestType];
+
+export const ReportRequestType = {
+  link: "link",
+  message: "message",
+} as const;
+
+export interface ReportRequest {
+  type: ReportRequestType;
+  /**
+   * @minLength 1
+   * @maxLength 5000
+   */
+  content: string;
+}
+
+export type ReportType = (typeof ReportType)[keyof typeof ReportType];
+
+export const ReportType = {
+  link: "link",
+  message: "message",
+} as const;
+
+export interface Report {
+  id: number;
+  type: ReportType;
+  content: string;
+  createdAt: string;
+}
+
 export type GetScanHistoryParams = {
+  limit?: number;
+};
+
+export type GetReportsParams = {
   limit?: number;
 };

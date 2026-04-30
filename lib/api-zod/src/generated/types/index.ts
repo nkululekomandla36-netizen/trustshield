@@ -6,8 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./getReportsParams";
 export * from "./getScanHistoryParams";
 export * from "./healthStatus";
+export * from "./report";
+export * from "./reportRequest";
+export * from "./reportRequestType";
+export * from "./reportType";
 export * from "./scan";
 export * from "./scanRequest";
 export * from "./scanRequestType";

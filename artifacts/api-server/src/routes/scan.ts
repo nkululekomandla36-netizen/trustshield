@@ -98,8 +98,14 @@ router.post("/scan", async (req, res) => {
     const text = block && block.type === "text" ? block.text : "";
     aiVerdict = parseVerdict(text);
   } catch (err) {
-    req.log.error({ err }, "AI scan failed");
-    return res.status(502).json({ error: "AI service unavailable. Please try again." });
+    req.log.error({ err }, "AI scan failed — returning fallback verdict");
+    aiVerdict = {
+      verdict: "CAUTION",
+      confidence: 60,
+      summary: "Unable to fully verify this content right now.",
+      advice: "Treat this as suspicious. Avoid clicking links, sharing personal information, or replying until you can verify the source through an official channel.",
+      threats: ["AI verification unavailable — manual review recommended"],
+    };
   }
 
   const [saved] = await db
