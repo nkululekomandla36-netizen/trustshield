@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useGetReports } from "@workspace/api-client-react";
+import { useGetReports, useGetIntelFeed } from "@workspace/api-client-react";
 
 import { useColors } from "@/hooks/useColors";
 import { timeAgo } from "@/lib/scam-detect";
@@ -57,6 +57,8 @@ export default function AlertsScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { data: reports = [], isLoading } = useGetReports();
+  const { data: intel } = useGetIntelFeed();
+  const trending = intel?.trending ?? [];
 
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
 
@@ -105,6 +107,90 @@ export default function AlertsScreen() {
           The latest scams targeting people right now. Know what to watch for.
         </Text>
       </View>
+
+      {trending.length > 0 && (
+        <View
+          style={{
+            backgroundColor: c.cautionBg,
+            borderColor: c.cautionBorder,
+            borderWidth: 1,
+            borderRadius: 14,
+            padding: 12,
+            marginBottom: 22,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              marginBottom: 8,
+            }}
+          >
+            <Feather name="radio" size={12} color={c.caution} />
+            <Text
+              style={{
+                color: c.caution,
+                fontFamily: "Inter_600SemiBold",
+                fontSize: 11,
+                letterSpacing: 0.6,
+                textTransform: "uppercase",
+              }}
+            >
+              Trending in last 24h
+            </Text>
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {trending.map((t) => (
+              <View
+                key={t.type}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 999,
+                  backgroundColor: c.background,
+                  borderWidth: 1,
+                  borderColor: c.cautionBorder,
+                }}
+              >
+                <Text
+                  style={{
+                    color: c.foreground,
+                    fontFamily: "Inter_500Medium",
+                    fontSize: 11.5,
+                  }}
+                >
+                  {t.type}
+                </Text>
+                <View
+                  style={{
+                    minWidth: 18,
+                    paddingHorizontal: 5,
+                    paddingVertical: 1,
+                    borderRadius: 9,
+                    backgroundColor: c.caution,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: c.background,
+                      fontFamily: "Inter_700Bold",
+                      fontSize: 10,
+                    }}
+                  >
+                    {t.count}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
 
       <SectionHeader label="Trending threats" />
       <View style={{ gap: 10, marginBottom: 24 }}>
