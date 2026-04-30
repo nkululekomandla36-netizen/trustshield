@@ -786,6 +786,8 @@ importers:
         specifier: 'catalog:'
         version: 25.3.5
 
+  lib/intelligence: {}
+
   scripts:
     devDependencies:
       '@types/node':
