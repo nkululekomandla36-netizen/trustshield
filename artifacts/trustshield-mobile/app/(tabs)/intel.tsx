@@ -23,6 +23,18 @@ function formatType(type: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function generateInsight(top: { type: string; count: number } | undefined): string {
+  if (!top) return "Collecting intelligence…";
+
+  const label = formatType(top.type);
+
+  if (top.count > 10) {
+    return `${label} is experiencing a MAJOR spike in reports — avoid interactions.`;
+  }
+
+  return `${label} is currently the most active scam pattern.`;
+}
+
 export default function IntelScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
@@ -364,9 +376,7 @@ export default function IntelScreen() {
             lineHeight: 19,
           }}
         >
-          {top
-            ? `${formatType(top.type)} scams are the most active right now — ${top.count} community report${top.count === 1 ? "" : "s"} in the last 24 hours.`
-            : "Collecting intelligence from community reports… check back soon."}
+          {generateInsight(top)}
         </Text>
       </View>
     </ScrollView>
