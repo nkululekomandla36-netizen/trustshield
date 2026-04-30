@@ -3,30 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: TrustShield AI Cybersecurity Platform API
+  description: TrustShield AI — personal scam scanner
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
-  - name: threats
-    description: Threat intelligence operations
-  - name: vulnerabilities
-    description: Vulnerability management operations
-  - name: incidents
-    description: Incident response operations
-  - name: assets
-    description: Asset inventory operations
-  - name: dashboard
-    description: Dashboard summary operations
+  - name: scan
+    description: AI-powered scam scanning
+  - name: history
+    description: Scan history
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -35,22 +28,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
-  /threats:
+  /scan:
+    post:
+      operationId: createScan
+      tags: [scan]
+      summary: Scan a link or message for scams
+      description: Sends content to AI for analysis and saves the result to history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanRequest"
+      responses:
+        "200":
+          description: Scan result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scan"
+
+  /history:
     get:
-      operationId: listThreats
-      tags: [threats]
-      summary: List threats
+      operationId: getScanHistory
+      tags: [history]
+      summary: Get recent scan history
       parameters:
-        - name: severity
-          in: query
-          schema:
-            type: string
-            enum: [critical, high, medium, low]
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [active, mitigated, resolved]
         - name: limit
           in: query
           schema:
@@ -58,78 +61,26 @@ paths:
             default: 50
       responses:
         "200":
-          description: List of threats
+          description: List of past scans
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Threat"
-    post:
-      operationId: createThreat
-      tags: [threats]
-      summary: Create a threat
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateThreatBody"
-      responses:
-        "201":
-          description: Created threat
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Threat"
-
-  /threats/{id}:
-    get:
-      operationId: getThreat
-      tags: [threats]
-      summary: Get a threat by ID
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Threat
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Threat"
-        "404":
-          description: Not found
-    patch:
-      operationId: updateThreat
-      tags: [threats]
-      summary: Update a threat
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateThreatBody"
-      responses:
-        "200":
-          description: Updated threat
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Threat"
+                  $ref: "#/components/schemas/Scan"
     delete:
-      operationId: deleteThreat
-      tags: [threats]
-      summary: Delete a threat
+      operationId: clearScanHistory
+      tags: [history]
+      summary: Clear all scan history
+      responses:
+        "204":
+          description: Cleared
+
+  /history/{id}:
+    delete:
+      operationId: deleteScan
+      tags: [history]
+      summary: Delete a specific scan
       parameters:
         - name: id
           in: path
@@ -139,332 +90,6 @@ paths:
       responses:
         "204":
           description: Deleted
-
-  /vulnerabilities:
-    get:
-      operationId: listVulnerabilities
-      tags: [vulnerabilities]
-      summary: List vulnerabilities
-      parameters:
-        - name: severity
-          in: query
-          schema:
-            type: string
-            enum: [critical, high, medium, low, info]
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [open, in_progress, resolved, accepted]
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
-      responses:
-        "200":
-          description: List of vulnerabilities
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Vulnerability"
-    post:
-      operationId: createVulnerability
-      tags: [vulnerabilities]
-      summary: Create a vulnerability
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateVulnerabilityBody"
-      responses:
-        "201":
-          description: Created vulnerability
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Vulnerability"
-
-  /vulnerabilities/{id}:
-    get:
-      operationId: getVulnerability
-      tags: [vulnerabilities]
-      summary: Get a vulnerability
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Vulnerability
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Vulnerability"
-        "404":
-          description: Not found
-    patch:
-      operationId: updateVulnerability
-      tags: [vulnerabilities]
-      summary: Update a vulnerability
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateVulnerabilityBody"
-      responses:
-        "200":
-          description: Updated vulnerability
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Vulnerability"
-
-  /incidents:
-    get:
-      operationId: listIncidents
-      tags: [incidents]
-      summary: List incidents
-      parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [open, investigating, contained, resolved, closed]
-        - name: priority
-          in: query
-          schema:
-            type: string
-            enum: [p1, p2, p3, p4]
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
-      responses:
-        "200":
-          description: List of incidents
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Incident"
-    post:
-      operationId: createIncident
-      tags: [incidents]
-      summary: Create an incident
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateIncidentBody"
-      responses:
-        "201":
-          description: Created incident
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Incident"
-
-  /incidents/{id}:
-    get:
-      operationId: getIncident
-      tags: [incidents]
-      summary: Get an incident
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Incident
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Incident"
-        "404":
-          description: Not found
-    patch:
-      operationId: updateIncident
-      tags: [incidents]
-      summary: Update an incident
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateIncidentBody"
-      responses:
-        "200":
-          description: Updated incident
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Incident"
-
-  /assets:
-    get:
-      operationId: listAssets
-      tags: [assets]
-      summary: List assets
-      parameters:
-        - name: type
-          in: query
-          schema:
-            type: string
-            enum: [server, workstation, network_device, cloud_resource, application, database]
-        - name: riskLevel
-          in: query
-          schema:
-            type: string
-            enum: [critical, high, medium, low]
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
-      responses:
-        "200":
-          description: List of assets
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Asset"
-    post:
-      operationId: createAsset
-      tags: [assets]
-      summary: Create an asset
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateAssetBody"
-      responses:
-        "201":
-          description: Created asset
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
-
-  /assets/{id}:
-    get:
-      operationId: getAsset
-      tags: [assets]
-      summary: Get an asset
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Asset
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
-        "404":
-          description: Not found
-    patch:
-      operationId: updateAsset
-      tags: [assets]
-      summary: Update an asset
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateAssetBody"
-      responses:
-        "200":
-          description: Updated asset
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Asset"
-
-  /dashboard/summary:
-    get:
-      operationId: getDashboardSummary
-      tags: [dashboard]
-      summary: Get dashboard summary
-      description: Aggregated stats for the security dashboard
-      responses:
-        "200":
-          description: Summary
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DashboardSummary"
-
-  /dashboard/recent-activity:
-    get:
-      operationId: getRecentActivity
-      tags: [dashboard]
-      summary: Get recent security activity feed
-      parameters:
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-      responses:
-        "200":
-          description: Recent activity
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ActivityEvent"
-
-  /dashboard/threat-trends:
-    get:
-      operationId: getThreatTrends
-      tags: [dashboard]
-      summary: Get threat trends over time
-      responses:
-        "200":
-          description: Threat trends
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ThreatTrend"
 
 components:
   schemas:
@@ -476,431 +101,56 @@ components:
       required:
         - status
 
-    Threat:
+    ScanRequest:
       type: object
       properties:
-        id:
-          type: integer
-        title:
-          type: string
-        description:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low]
-        status:
-          type: string
-          enum: [active, mitigated, resolved]
         type:
           type: string
-          enum: [malware, phishing, ransomware, ddos, insider, apt, zero_day, brute_force, sql_injection, xss]
-        source:
+          enum: [link, message]
+          description: Whether scanning a URL or a text message
+        content:
           type: string
-        affectedAssets:
-          type: array
-          items:
-            type: string
-        detectedAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+          minLength: 1
+          maxLength: 5000
       required:
-        - id
-        - title
-        - description
-        - severity
-        - status
         - type
-        - detectedAt
-        - updatedAt
+        - content
 
-    CreateThreatBody:
+    Scan:
       type: object
       properties:
-        title:
-          type: string
-        description:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low]
+        id:
+          type: integer
         type:
           type: string
-          enum: [malware, phishing, ransomware, ddos, insider, apt, zero_day, brute_force, sql_injection, xss]
-        source:
+          enum: [link, message]
+        content:
           type: string
-        affectedAssets:
-          type: array
-          items:
-            type: string
-      required:
-        - title
-        - description
-        - severity
-        - type
-
-    UpdateThreatBody:
-      type: object
-      properties:
-        title:
+        verdict:
           type: string
-        description:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low]
-        status:
-          type: string
-          enum: [active, mitigated, resolved]
-        source:
-          type: string
-        affectedAssets:
-          type: array
-          items:
-            type: string
-
-    Vulnerability:
-      type: object
-      properties:
-        id:
+          enum: [SAFE, CAUTION, HIGH_RISK]
+        confidence:
           type: integer
-        title:
+          minimum: 0
+          maximum: 100
+        summary:
           type: string
-        description:
+        advice:
           type: string
-        cveId:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low, info]
-        status:
-          type: string
-          enum: [open, in_progress, resolved, accepted]
-        cvssScore:
-          type: number
-        affectedSystem:
-          type: string
-        remediation:
-          type: string
-        discoveredAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - title
-        - description
-        - severity
-        - status
-        - affectedSystem
-        - discoveredAt
-        - updatedAt
-
-    CreateVulnerabilityBody:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        cveId:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low, info]
-        cvssScore:
-          type: number
-        affectedSystem:
-          type: string
-        remediation:
-          type: string
-      required:
-        - title
-        - description
-        - severity
-        - affectedSystem
-
-    UpdateVulnerabilityBody:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low, info]
-        status:
-          type: string
-          enum: [open, in_progress, resolved, accepted]
-        cvssScore:
-          type: number
-        remediation:
-          type: string
-
-    Incident:
-      type: object
-      properties:
-        id:
-          type: integer
-        title:
-          type: string
-        description:
-          type: string
-        priority:
-          type: string
-          enum: [p1, p2, p3, p4]
-        status:
-          type: string
-          enum: [open, investigating, contained, resolved, closed]
-        category:
-          type: string
-          enum: [data_breach, ransomware, phishing, insider_threat, ddos, unauthorized_access, malware, other]
-        assignee:
-          type: string
-        affectedSystems:
+        threats:
           type: array
           items:
             type: string
-        timeline:
-          type: string
-        openedAt:
-          type: string
-          format: date-time
-        resolvedAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - title
-        - description
-        - priority
-        - status
-        - category
-        - openedAt
-        - updatedAt
-
-    CreateIncidentBody:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        priority:
-          type: string
-          enum: [p1, p2, p3, p4]
-        category:
-          type: string
-          enum: [data_breach, ransomware, phishing, insider_threat, ddos, unauthorized_access, malware, other]
-        assignee:
-          type: string
-        affectedSystems:
-          type: array
-          items:
-            type: string
-      required:
-        - title
-        - description
-        - priority
-        - category
-
-    UpdateIncidentBody:
-      type: object
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        priority:
-          type: string
-          enum: [p1, p2, p3, p4]
-        status:
-          type: string
-          enum: [open, investigating, contained, resolved, closed]
-        assignee:
-          type: string
-        affectedSystems:
-          type: array
-          items:
-            type: string
-        timeline:
-          type: string
-
-    Asset:
-      type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-        type:
-          type: string
-          enum: [server, workstation, network_device, cloud_resource, application, database]
-        ipAddress:
-          type: string
-        operatingSystem:
-          type: string
-        riskLevel:
-          type: string
-          enum: [critical, high, medium, low]
-        owner:
-          type: string
-        location:
-          type: string
-        lastSeen:
-          type: string
-          format: date-time
         createdAt:
           type: string
           format: date-time
       required:
         - id
-        - name
         - type
-        - riskLevel
-        - createdAt
-
-    CreateAssetBody:
-      type: object
-      properties:
-        name:
-          type: string
-        type:
-          type: string
-          enum: [server, workstation, network_device, cloud_resource, application, database]
-        ipAddress:
-          type: string
-        operatingSystem:
-          type: string
-        riskLevel:
-          type: string
-          enum: [critical, high, medium, low]
-        owner:
-          type: string
-        location:
-          type: string
-      required:
-        - name
-        - type
-        - riskLevel
-
-    UpdateAssetBody:
-      type: object
-      properties:
-        name:
-          type: string
-        type:
-          type: string
-          enum: [server, workstation, network_device, cloud_resource, application, database]
-        ipAddress:
-          type: string
-        operatingSystem:
-          type: string
-        riskLevel:
-          type: string
-          enum: [critical, high, medium, low]
-        owner:
-          type: string
-        location:
-          type: string
-
-    DashboardSummary:
-      type: object
-      properties:
-        activeThreats:
-          type: integer
-        criticalThreats:
-          type: integer
-        openVulnerabilities:
-          type: integer
-        criticalVulnerabilities:
-          type: integer
-        openIncidents:
-          type: integer
-        p1Incidents:
-          type: integer
-        totalAssets:
-          type: integer
-        criticalAssets:
-          type: integer
-        threatsByStatus:
-          type: object
-          additionalProperties:
-            type: integer
-        vulnerabilitiesBySeverity:
-          type: object
-          additionalProperties:
-            type: integer
-        incidentsByPriority:
-          type: object
-          additionalProperties:
-            type: integer
-        securityScore:
-          type: integer
-      required:
-        - activeThreats
-        - criticalThreats
-        - openVulnerabilities
-        - criticalVulnerabilities
-        - openIncidents
-        - p1Incidents
-        - totalAssets
-        - criticalAssets
-        - threatsByStatus
-        - vulnerabilitiesBySeverity
-        - incidentsByPriority
-        - securityScore
-
-    ActivityEvent:
-      type: object
-      properties:
-        id:
-          type: integer
-        type:
-          type: string
-          enum: [threat_detected, vulnerability_found, incident_opened, incident_resolved, asset_added, threat_mitigated]
-        title:
-          type: string
-        description:
-          type: string
-        severity:
-          type: string
-          enum: [critical, high, medium, low, info]
-        timestamp:
-          type: string
-          format: date-time
-        entityType:
-          type: string
-        entityId:
-          type: integer
-      required:
-        - id
-        - type
-        - title
-        - severity
-        - timestamp
-
-    ThreatTrend:
-      type: object
-      properties:
-        date:
-          type: string
-        threats:
-          type: integer
-        vulnerabilities:
-          type: integer
-        incidents:
-          type: integer
-      required:
-        - date
+        - content
+        - verdict
+        - confidence
+        - summary
+        - advice
         - threats
-        - vulnerabilities
-        - incidents
+        - createdAt

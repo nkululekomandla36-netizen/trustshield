@@ -2,41 +2,37 @@
 
 ## Overview
 
-TrustShield AI — a cybersecurity platform for enterprise security operations teams. Features threat intelligence, vulnerability management, incident response, and asset inventory, all connected to a real PostgreSQL backend.
+TrustShield AI — a personal scam scanner for everyday users. Paste any suspicious link or message (SMS, WhatsApp, email) and AI analyzes it for phishing, fraud, and scams in seconds. Returns a clear verdict (Safe / Caution / High Risk), confidence score, red flags, and plain-language advice. All scans are saved to history.
 
 ## Stack
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
+- **Monorepo**: pnpm workspaces
+- **Node.js**: 24
+- **TypeScript**: 5.9
 - **Frontend**: React + Vite (artifacts/trustshield) at `/`
-- **API framework**: Express 5 (artifacts/api-server) at `/api`
+- **API**: Express 5 (artifacts/api-server) at `/api`
 - **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **AI**: Anthropic Claude Sonnet 4.6 via Replit AI Integrations (no API key required)
+- **API codegen**: Orval from OpenAPI spec
 
 ## Features
 
-- **Dashboard** — Security command center with KPIs, threat trends chart (Recharts), and live activity feed
-- **Threats** — Threat intelligence list and detail views with severity/status management
-- **Vulnerabilities** — CVE tracker with CVSS scores and remediation tracking
-- **Incidents** — Incident response board with P1-P4 priority workflow
-- **Assets** — Asset inventory with risk levels and monitoring status
+- **Scan** — Tabs for Link or Message; AI verdict with confidence bar, red flags list, and plain-language advice
+- **History** — Scrollable list of past scans, each expandable for full detail; delete individual scans or clear all
+
+## Endpoints
+
+- `POST /api/scan` — Scan a link or message; returns verdict + advice and saves to history
+- `GET /api/history` — List recent scans
+- `DELETE /api/history` — Clear all history
+- `DELETE /api/history/:id` — Delete a single scan
 
 ## DB Tables
 
-- `threats` — Security threats (malware, phishing, APT, etc.)
-- `vulnerabilities` — CVEs and internal vulnerabilities
-- `incidents` — Security incidents with priority/status workflow
-- `assets` — Monitored infrastructure assets
+- `scans` — Saved scan results (type, content, verdict, confidence, summary, advice, threats[])
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

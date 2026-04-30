@@ -1,0 +1,128 @@
+import express from "express";
+import cors from "cors";
+import fetch from "node-fetch";
+import dotenv from "dotenv";
+import { PrismaClient } from "@prisma/client";
+
+dotenv.config();
+const app = express();
+const prisma = new PrismaClient();
+
+app.use(cors());
+app.use(express.json());
+
+/* ================= RATE LIMIT ================= */
+let requests = {};
+app.use((req, res, next) => {
+  const ip = req.ip;
+  const now = Date.now();
+
+  if (!requests[ip]) requests[ip] = [];
+  requests[ip] = requests[ip].filter(t => now - t < 60000);
+
+  if (requests[ip].length > 20) {
+    return res.status(429).json({ error: "Too many requests" });
+  }
+
+  requests[ip].push(now);
+  next();
+});
+
+/* ================= SCAN ================= */
+app.post("/api/scan", async (req, res) => {
+  const { type, content } = req.body;
+
+  try {
+    const prompt =
+      type === "link"
+        ? `Analyze this URL for phishing and scams in Africa: "${content}". Return JSON with verdict, confidence, summary, threats, advice.`
+        : `Analyze this message for scams (FNB, MTN, SARS, OTP fraud): "${content}". Return JSON with verdict, confidence, summary, tactics, advice.`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": process.env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 500,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+
+    let parsed;
+    try {
+      const text = data.content?.[0]?.text || "";
+      parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+    } catch {
+      parsed = {
+        verdict: "CAUTION",
+        confidence: 50,
+        summary: "AI response could not be parsed.",
+        advice: "Treat this as suspicious."
+      };
+    }
+
+    await prisma.scan.create({
+      data: {
+        type,
+        content,
+        verdict: parsed.verdict,
+        confidence: parsed.confidence,
+        summary: parsed.summary,
+        advice: parsed.advice
+      }
+    });
+
+    res.json(parsed);
+  } catch (err) {
+    res.status(500).json({ error: "Scan failed" });
+  }
+});
+
+/* ================= ALERTS ================= */
+app.get("/api/alerts", async (req, res) => {
+  const alerts = await prisma.alert.findMany({
+    orderBy: { createdAt: "desc" }
+  });
+  res.json(alerts);
+});
+
+/* ================= HISTORY ================= */
+app.get("/api/history", async (req, res) => {
+  const scans = await prisma.scan.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 20
+  });
+  res.json(scans);
+});
+
+/* ================= SEED ================= */
+app.get("/seed", async (req, res) => {
+  await prisma.alert.createMany({
+    data: [
+      {
+        type: "PHISHING",
+        title: "FNB Fake SMS",
+        description: "Fake bank link asking for login",
+        risk: "HIGH"
+      },
+      {
+        type: "PRIZE",
+        title: "MTN Giveaway Scam",
+        description: "Win money via WhatsApp scam",
+        risk: "HIGH"
+      }
+    ]
+  });
+
+  res.send("Seeded!");
+});
+
+/* ================= SERVER ================= */
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log("Server running on " + PORT));

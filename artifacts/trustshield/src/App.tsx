@@ -5,15 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import NotFound from "@/pages/not-found";
 
-// Pages
-import Dashboard from "@/pages/dashboard";
-import ThreatsList from "@/pages/threats/index";
-import ThreatDetail from "@/pages/threats/detail";
-import VulnerabilitiesList from "@/pages/vulnerabilities/index";
-import VulnerabilityDetail from "@/pages/vulnerabilities/detail";
-import IncidentsList from "@/pages/incidents/index";
-import IncidentDetail from "@/pages/incidents/detail";
-import AssetsList from "@/pages/assets/index";
+import ScanPage from "@/pages/scan";
+import HistoryPage from "@/pages/history";
 
 const queryClient = new QueryClient();
 
@@ -22,21 +15,10 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/">
-          <Redirect to="/dashboard" />
+          <Redirect to="/scan" />
         </Route>
-        <Route path="/dashboard" component={Dashboard} />
-        
-        <Route path="/threats" component={ThreatsList} />
-        <Route path="/threats/:id" component={ThreatDetail} />
-        
-        <Route path="/vulnerabilities" component={VulnerabilitiesList} />
-        <Route path="/vulnerabilities/:id" component={VulnerabilityDetail} />
-        
-        <Route path="/incidents" component={IncidentsList} />
-        <Route path="/incidents/:id" component={IncidentDetail} />
-        
-        <Route path="/assets" component={AssetsList} />
-        
+        <Route path="/scan" component={ScanPage} />
+        <Route path="/history" component={HistoryPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

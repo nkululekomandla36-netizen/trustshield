@@ -1,0 +1,155 @@
+import { Router } from "express";
+import { db, scansTable } from "@workspace/db";
+import { eq, desc } from "drizzle-orm";
+import { CreateScanBody } from "@workspace/api-zod";
+import { anthropic } from "@workspace/integrations-anthropic-ai";
+
+const router = Router();
+
+interface AIVerdict {
+  verdict: "SAFE" | "CAUTION" | "HIGH_RISK";
+  confidence: number;
+  summary: string;
+  advice: string;
+  threats: string[];
+}
+
+function buildPrompt(type: "link" | "message", content: string): string {
+  const common = `You are a cybersecurity assistant for everyday users. Analyze the following ${type} for signs of phishing, scams, fraud, or malicious intent.
+
+Respond with ONLY a single valid JSON object — no markdown, no code fences, no commentary. Use this exact shape:
+{
+  "verdict": "SAFE" | "CAUTION" | "HIGH_RISK",
+  "confidence": <integer 0-100>,
+  "summary": "<one short sentence describing what this is>",
+  "advice": "<2-3 sentence plain-language guidance for a non-technical person>",
+  "threats": ["<short label for each red flag, max 6 items>"]
+}
+
+Verdict guidance:
+- SAFE: looks legitimate, no red flags
+- CAUTION: some suspicious indicators but not clearly malicious
+- HIGH_RISK: clear scam, phishing, or fraud indicators
+
+`;
+
+  if (type === "link") {
+    return `${common}URL to analyze:
+${content}
+
+Look for: lookalike domains, suspicious TLDs, URL shorteners hiding destinations, encoded characters, IP addresses instead of domains, brand impersonation, fake login pages, and known scam patterns.`;
+  }
+
+  return `${common}Message to analyze:
+"""
+${content}
+"""
+
+Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies.`;
+}
+
+function parseVerdict(text: string): AIVerdict {
+  const cleaned = text.replace(/```json|```/g, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  const jsonText = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+
+  try {
+    const parsed = JSON.parse(jsonText);
+    const verdictRaw = String(parsed.verdict ?? "CAUTION").toUpperCase().replace(/[\s-]/g, "_");
+    const verdict: AIVerdict["verdict"] =
+      verdictRaw === "SAFE" || verdictRaw === "HIGH_RISK" ? verdictRaw : "CAUTION";
+
+    return {
+      verdict,
+      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence ?? 50)))),
+      summary: String(parsed.summary ?? "Analysis complete."),
+      advice: String(parsed.advice ?? "Treat this with caution and verify through official channels."),
+      threats: Array.isArray(parsed.threats) ? parsed.threats.map(String).slice(0, 6) : [],
+    };
+  } catch {
+    return {
+      verdict: "CAUTION",
+      confidence: 50,
+      summary: "Could not fully analyze this content.",
+      advice: "Treat this as suspicious. Do not click links, share personal information, or respond until you can verify the source through an official channel.",
+      threats: ["Unable to parse AI analysis"],
+    };
+  }
+}
+
+router.post("/scan", async (req, res) => {
+  const body = CreateScanBody.safeParse(req.body);
+  if (!body.success) {
+    return res.status(400).json({ error: "Invalid request", details: body.error });
+  }
+
+  const { type, content } = body.data;
+
+  let aiVerdict: AIVerdict;
+  try {
+    const message = await anthropic.messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 8192,
+      messages: [{ role: "user", content: buildPrompt(type, content) }],
+    });
+
+    const block = message.content[0];
+    const text = block && block.type === "text" ? block.text : "";
+    aiVerdict = parseVerdict(text);
+  } catch (err) {
+    req.log.error({ err }, "AI scan failed");
+    return res.status(502).json({ error: "AI service unavailable. Please try again." });
+  }
+
+  const [saved] = await db
+    .insert(scansTable)
+    .values({
+      type,
+      content,
+      verdict: aiVerdict.verdict,
+      confidence: aiVerdict.confidence,
+      summary: aiVerdict.summary,
+      advice: aiVerdict.advice,
+      threats: aiVerdict.threats,
+    })
+    .returning();
+
+  return res.json(formatScan(saved));
+});
+
+router.get("/history", async (req, res) => {
+  const raw = Number(req.query.limit);
+  const limit = Number.isFinite(raw) && raw > 0 ? Math.min(Math.floor(raw), 100) : 50;
+  const rows = await db
+    .select()
+    .from(scansTable)
+    .orderBy(desc(scansTable.createdAt))
+    .limit(limit);
+
+  return res.json(rows.map(formatScan));
+});
+
+router.delete("/history", async (_req, res) => {
+  await db.delete(scansTable);
+  return res.status(204).send();
+});
+
+router.delete("/history/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+  await db.delete(scansTable).where(eq(scansTable.id, id));
+  return res.status(204).send();
+});
+
+function formatScan(s: typeof scansTable.$inferSelect) {
+  return {
+    ...s,
+    threats: (s.threats as string[]) ?? [],
+    createdAt: s.createdAt.toISOString(),
+  };
+}
+
+export default router;
