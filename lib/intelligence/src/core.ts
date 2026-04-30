@@ -21,7 +21,7 @@ export type UnifiedIntel = {
   urgency: "NORMAL" | "WARNING" | "CRITICAL";
 };
 
-const HOT_THRESHOLD = 10;
+export const HOT_THRESHOLD = 10;
 
 const format = (type: string) =>
   type

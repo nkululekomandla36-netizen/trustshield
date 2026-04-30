@@ -12,11 +12,9 @@ import {
   useGetIntelFeed,
   useGetIntelRising,
 } from "@workspace/api-client-react";
-import { buildUnifiedIntel } from "@workspace/intelligence";
+import { buildUnifiedIntel, HOT_THRESHOLD } from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
-
-const HOT_THRESHOLD = 10;
 
 function formatType(type: string): string {
   return type
@@ -28,10 +26,9 @@ export default function IntelScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { data: feed, isFetching, refetch } = useGetIntelFeed();
-  const { data: rising, refetch: refetchRising } = useGetIntelRising();
+  const { data: risingFeed, refetch: refetchRising } = useGetIntelRising();
 
-  const intel = buildUnifiedIntel(feed?.trending, rising?.rising);
-  const { trending, rising: risingItems, topTrend, insight, urgency } = intel;
+  const intel = buildUnifiedIntel(feed?.trending, risingFeed?.rising);
   const updatedAt = feed?.updatedAt ? new Date(feed.updatedAt) : null;
 
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
@@ -110,7 +107,7 @@ export default function IntelScreen() {
 
       <SectionHeader label="Trending scams" />
       <View style={{ gap: 10, marginBottom: 24 }}>
-        {trending.length === 0 ? (
+        {intel.trending.length === 0 ? (
           <View
             style={{
               backgroundColor: c.card,
@@ -136,7 +133,7 @@ export default function IntelScreen() {
             </Text>
           </View>
         ) : (
-          trending.map((item) => {
+          intel.trending.map((item) => {
             const isHot = item.count >= HOT_THRESHOLD;
             const accent = isHot ? c.danger : c.caution;
             const accentBg = isHot ? c.dangerBg : c.cautionBg;
@@ -226,11 +223,11 @@ export default function IntelScreen() {
         )}
       </View>
 
-      {risingItems.length > 0 && (
+      {intel.rising.length > 0 && (
         <>
           <SectionHeader label="Rising threats" />
           <View style={{ gap: 10, marginBottom: 24 }}>
-            {risingItems.map((item) => {
+            {intel.rising.map((item) => {
               const up = item.change > 0;
               const flat = item.change === 0;
               const accent = flat
@@ -333,11 +330,11 @@ export default function IntelScreen() {
           borderWidth: 1,
           borderLeftWidth: 3,
           borderLeftColor:
-            urgency === "CRITICAL"
+            intel.urgency === "CRITICAL"
               ? c.danger
-              : urgency === "WARNING"
+              : intel.urgency === "WARNING"
                 ? c.caution
-                : topTrend
+                : intel.topTrend
                   ? c.caution
                   : c.border,
           borderRadius: 14,
@@ -371,7 +368,7 @@ export default function IntelScreen() {
             lineHeight: 19,
           }}
         >
-          {insight}
+          {intel.insight}
         </Text>
       </View>
     </ScrollView>
