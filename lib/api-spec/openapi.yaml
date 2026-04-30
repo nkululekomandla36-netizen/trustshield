@@ -16,6 +16,8 @@ tags:
     description: Scan history
   - name: reports
     description: Community-reported scams
+  - name: intel
+    description: Threat intelligence feed
 paths:
   /healthz:
     get:
@@ -131,6 +133,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Report"
 
+  /intel/feed:
+    get:
+      operationId: getIntelFeed
+      tags: [intel]
+      summary: Trending scam types from community reports in the last 24 hours
+      responses:
+        "200":
+          description: Threat intelligence feed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntelFeed"
+
 components:
   schemas:
     HealthStatus:
@@ -227,3 +242,30 @@ components:
         - type
         - content
         - createdAt
+
+    TrendingType:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [link, message]
+        count:
+          type: integer
+          minimum: 0
+      required:
+        - type
+        - count
+
+    IntelFeed:
+      type: object
+      properties:
+        updatedAt:
+          type: string
+          format: date-time
+        trending:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingType"
+      required:
+        - updatedAt
+        - trending
