@@ -9,6 +9,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useGetReports, useGetIntelFeed } from "@workspace/api-client-react";
+import { buildUnifiedIntel } from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
 import { timeAgo } from "@/lib/scam-detect";
@@ -57,11 +58,11 @@ export default function AlertsScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { data: reports = [], isLoading } = useGetReports();
-  const { data: intel } = useGetIntelFeed();
-  const trending = intel?.trending ?? [];
+  const { data: feed } = useGetIntelFeed();
+  const intel = buildUnifiedIntel(feed?.trending);
 
   const isTrending = (type: string) =>
-    trending.some(
+    intel.trending.some(
       (t) => t.type.toLowerCase() === type.toLowerCase(),
     );
 
@@ -113,7 +114,7 @@ export default function AlertsScreen() {
         </Text>
       </View>
 
-      {trending.length > 0 && (
+      {intel.trending.length > 0 && (
         <View
           style={{
             backgroundColor: c.cautionBg,
@@ -146,7 +147,7 @@ export default function AlertsScreen() {
             </Text>
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            {trending.map((t) => (
+            {intel.trending.map((t) => (
               <View
                 key={t.type}
                 style={{
