@@ -6,7 +6,8 @@ import { anthropic } from "@workspace/integrations-anthropic-ai";
 import {
   type ScamCategory,
   type DeliveryType,
-  toScamCategory,
+  normalizeCategory,
+  normalizeDelivery,
   toDeliveryType,
   SCAM_CATEGORIES,
   DEFAULT_CATEGORY,
@@ -84,7 +85,7 @@ function parseVerdict(text: string): AIVerdict {
     return {
       verdict,
       confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence ?? 50)))),
-      category: toScamCategory(parsed.category, DEFAULT_CATEGORY),
+      category: normalizeCategory(String(parsed.category ?? "")),
       summary: String(parsed.summary ?? "Analysis complete."),
       advice: String(parsed.advice ?? "Treat this with caution and verify through official channels."),
       threats: Array.isArray(parsed.threats) ? parsed.threats.map(String).slice(0, 6) : [],
@@ -179,8 +180,8 @@ router.delete("/history/:id", async (req, res) => {
 function formatScan(s: typeof scansTable.$inferSelect) {
   return {
     ...s,
-    delivery: toDeliveryType(s.delivery),
-    category: toScamCategory(s.category, DEFAULT_CATEGORY),
+    delivery: normalizeDelivery(s.delivery),
+    category: normalizeCategory(s.category),
     threats: (s.threats as string[]) ?? [],
     createdAt: s.createdAt.toISOString(),
   };

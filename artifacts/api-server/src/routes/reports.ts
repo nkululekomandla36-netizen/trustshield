@@ -3,9 +3,9 @@ import { db, reportsTable } from "@workspace/db";
 import { desc } from "drizzle-orm";
 import { CreateReportBody } from "@workspace/api-zod";
 import {
-  toScamCategory,
+  normalizeCategory,
+  normalizeDelivery,
   toDeliveryType,
-  DEFAULT_CATEGORY,
 } from "@workspace/intelligence";
 
 const router = Router();
@@ -29,7 +29,7 @@ router.post("/reports", async (req, res) => {
   }
 
   const delivery = toDeliveryType(body.data.delivery);
-  const category = toScamCategory(body.data.category, DEFAULT_CATEGORY);
+  const category = normalizeCategory(String(body.data.category ?? ""));
 
   const [saved] = await db
     .insert(reportsTable)
@@ -46,8 +46,8 @@ router.post("/reports", async (req, res) => {
 function formatReport(r: typeof reportsTable.$inferSelect) {
   return {
     ...r,
-    delivery: toDeliveryType(r.delivery),
-    category: toScamCategory(r.category, DEFAULT_CATEGORY),
+    delivery: normalizeDelivery(r.delivery),
+    category: normalizeCategory(r.category),
     createdAt: r.createdAt.toISOString(),
   };
 }

@@ -49,7 +49,9 @@ Defined once in `lib/intelligence/src/taxonomy.ts` and re-exported from `@worksp
 
 These are **independent dimensions** — a phishing attack can arrive as a link OR a message. The intel feed (`/api/intel/feed`, `/api/intel/rising`) aggregates by `category`, NOT by delivery type.
 
-**Strict AI output rule:** the AI is NOT allowed to return free-form types. Both delivery and category are validated by Zod against the canonical enum at the API boundary, then defensively normalized server-side via `toDeliveryType()` and `toScamCategory()` before insert/format. Any unknown AI category collapses to `GENERIC_THREAT` — never persisted as a free-form string.
+**Strict AI output rule + fuzzy normaliser layer:** the AI is NOT allowed to return free-form types.
+- **At the API edge** — Zod strictly validates `delivery` against `["LINK","MESSAGE"]` (HTTP 400 on anything else). Client contract is non-negotiable.
+- **Internally** — a fuzzy normaliser at `lib/intelligence/src/normalize.ts` (`normalizeCategory`, `normalizeDelivery`) runs on every AI response, every DB read, and every report write. Substring-matches dirty inputs (e.g. AI returns `"phishing attempt"` → `PHISHING`, `"fake job offer"` → `JOB_SCAM`, legacy `"link"` → `LINK`, `"https://..."` → `LINK`). First-match-wins precedence: phish → fraud → job → otp → imperson, fallback `GENERIC_THREAT`. Free-form delivery falls back to `MESSAGE`. This ensures legacy and AI-variant data is canonicalised on read without ever persisting garbage.
 
 Canonical scan/report response shape:
 ```ts
@@ -66,7 +68,10 @@ Canonical scan/report response shape:
 }
 ```
 
-Helpers in `@workspace/intelligence`: `CATEGORY_LABEL`, `CATEGORY_DESCRIPTION`, `DELIVERY_LABEL`, `isScamCategory`, `toScamCategory`, `isDeliveryType`, `toDeliveryType`.
+Helpers in `@workspace/intelligence`:
+- **Strict (exact match)** — `isScamCategory`, `toScamCategory`, `isDeliveryType`, `toDeliveryType`. Use for already-trusted canonical values.
+- **Fuzzy (substring match)** — `normalizeCategory`, `normalizeDelivery`. Use for UNTRUSTED inputs (AI responses, legacy DB rows, report bodies). API server uses these in `parseVerdict` (AI), `formatScan`/`formatReport` (read), and the report POST handler.
+- **Display** — `CATEGORY_LABEL`, `CATEGORY_DESCRIPTION`, `DELIVERY_LABEL`.
 
 ## Key Commands
 
