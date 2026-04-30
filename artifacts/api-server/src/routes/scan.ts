@@ -5,7 +5,9 @@ import { CreateScanBody } from "@workspace/api-zod";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
 import {
   type ScamCategory,
+  type DeliveryType,
   toScamCategory,
+  toDeliveryType,
   SCAM_CATEGORIES,
   DEFAULT_CATEGORY,
 } from "@workspace/intelligence";
@@ -21,10 +23,11 @@ interface AIVerdict {
   threats: string[];
 }
 
-function buildPrompt(type: "link" | "message", content: string): string {
+function buildPrompt(delivery: DeliveryType, content: string): string {
   const categoryList = SCAM_CATEGORIES.join(" | ");
+  const isLink = delivery === "LINK";
 
-  const common = `You are a cybersecurity assistant for everyday users. Analyze the following ${type} for signs of phishing, scams, fraud, or malicious intent.
+  const common = `You are a cybersecurity assistant for everyday users. Analyze the following ${isLink ? "URL" : "message"} for signs of phishing, scams, fraud, or malicious intent.
 
 Respond with ONLY a single valid JSON object — no markdown, no code fences, no commentary. Use this exact shape:
 {
@@ -41,7 +44,7 @@ Verdict guidance:
 - CAUTION: some suspicious indicators but not clearly malicious
 - HIGH_RISK: clear scam, phishing, or fraud indicators
 
-Category guidance — pick the SINGLE best match:
+Category guidance — pick the SINGLE best match. You MUST return one of these exact strings, no variations:
 - PHISHING: fake login pages, lookalike domains, credential-stealing forms
 - FRAUD: money/banking scams, fake refunds, payment requests, investment fraud
 - IMPERSONATION: pretending to be a trusted brand, agency, or person
@@ -51,7 +54,7 @@ Category guidance — pick the SINGLE best match:
 
 `;
 
-  if (type === "link") {
+  if (isLink) {
     return `${common}URL to analyze:
 ${content}
 
@@ -104,14 +107,15 @@ router.post("/scan", async (req, res) => {
     return res.status(400).json({ error: "Invalid request", details: body.error });
   }
 
-  const { type, content } = body.data;
+  const delivery = toDeliveryType(body.data.delivery);
+  const { content } = body.data;
 
   let aiVerdict: AIVerdict;
   try {
     const message = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 8192,
-      messages: [{ role: "user", content: buildPrompt(type, content) }],
+      messages: [{ role: "user", content: buildPrompt(delivery, content) }],
     });
 
     const block = message.content[0];
@@ -132,7 +136,7 @@ router.post("/scan", async (req, res) => {
   const [saved] = await db
     .insert(scansTable)
     .values({
-      type,
+      delivery,
       category: aiVerdict.category,
       content,
       verdict: aiVerdict.verdict,
@@ -175,6 +179,7 @@ router.delete("/history/:id", async (req, res) => {
 function formatScan(s: typeof scansTable.$inferSelect) {
   return {
     ...s,
+    delivery: toDeliveryType(s.delivery),
     category: toScamCategory(s.category, DEFAULT_CATEGORY),
     threats: (s.threats as string[]) ?? [],
     createdAt: s.createdAt.toISOString(),

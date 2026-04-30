@@ -157,7 +157,7 @@ export default function HistoryPage() {
           {history.map((scan) => {
             const verdict = VERDICT_META[scan.verdict] ?? VERDICT_META.CAUTION;
             const Icon = verdict.icon;
-            const TypeIcon = scan.type === "link" ? Link2 : MessageSquare;
+            const TypeIcon = scan.delivery === "LINK" ? Link2 : MessageSquare;
             const isExpanded = expanded.has(scan.id);
 
             return (
@@ -175,7 +175,7 @@ export default function HistoryPage() {
                         </Badge>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <TypeIcon className="h-3 w-3" />
-                          {scan.type === "link" ? "Link" : "Message"}
+                          {scan.delivery === "LINK" ? "Link" : "Message"}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {scan.confidence}%

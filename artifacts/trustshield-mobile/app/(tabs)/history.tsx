@@ -318,7 +318,7 @@ export default function HistoryScreen() {
                         }}
                       >
                         <Feather
-                          name={scan.type === "link" ? "link" : "message-circle"}
+                          name={scan.delivery === "LINK" ? "link" : "message-circle"}
                           size={10}
                           color={c.mutedForeground}
                         />
@@ -329,7 +329,7 @@ export default function HistoryScreen() {
                             fontSize: 11,
                           }}
                         >
-                          {scan.type}
+                          {scan.delivery.toLowerCase()}
                         </Text>
                       </View>
                       <Text

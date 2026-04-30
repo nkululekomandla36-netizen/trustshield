@@ -10,7 +10,7 @@ import type { ScamCategory } from "./scamCategory";
 
 export interface Report {
   id: number;
-  type: DeliveryType;
+  delivery: DeliveryType;
   category: ScamCategory;
   content: string;
   createdAt: Date;

@@ -1,11 +1,13 @@
-export type ScanType = "link" | "message";
+import type { DeliveryType } from "@workspace/intelligence";
 
-export function detectType(input: string): ScanType {
+export type { DeliveryType } from "@workspace/intelligence";
+
+export function detectDelivery(input: string): DeliveryType {
   const trimmed = input.trim();
-  if (/^https?:\/\//i.test(trimmed)) return "link";
+  if (/^https?:\/\//i.test(trimmed)) return "LINK";
   if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed) && !/\s/.test(trimmed))
-    return "link";
-  return "message";
+    return "LINK";
+  return "MESSAGE";
 }
 
 const RED_FLAG_KEYWORDS = [

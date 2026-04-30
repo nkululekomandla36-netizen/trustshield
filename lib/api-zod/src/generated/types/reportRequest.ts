@@ -9,7 +9,7 @@ import type { DeliveryType } from "./deliveryType";
 import type { ScamCategory } from "./scamCategory";
 
 export interface ReportRequest {
-  type: DeliveryType;
+  delivery: DeliveryType;
   category?: ScamCategory;
   /**
    * @minLength 1

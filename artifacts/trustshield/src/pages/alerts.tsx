@@ -150,7 +150,7 @@ export default function AlertsPage() {
           </Card>
         ) : (
           reports.map((report, i) => {
-            const TypeIcon = report.type === "link" ? Link2 : MessageSquare;
+            const TypeIcon = report.delivery === "LINK" ? Link2 : MessageSquare;
             return (
               <Card
                 key={report.id}
@@ -168,7 +168,7 @@ export default function AlertsPage() {
                         className="border-border bg-background/40 text-xs gap-1"
                       >
                         <TypeIcon className="h-3 w-3" />
-                        {report.type}
+                        {report.delivery.toLowerCase()}
                       </Badge>
                       <span className="text-xs text-muted-foreground">
                         {timeAgo(report.createdAt)}

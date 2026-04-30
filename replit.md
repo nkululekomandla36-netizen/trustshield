@@ -37,19 +37,36 @@ TrustShield — a personal scam scanner for everyday users. Paste any suspicious
 
 ## DB Tables
 
-- `scans` — Saved scan results (type, category, content, verdict, confidence, summary, advice, threats[])
-- `reports` — User-submitted scam reports (type, category, content)
+- `scans` — Saved scan results (delivery, category, content, verdict, confidence, summary, advice, threats[])
+- `reports` — User-submitted scam reports (delivery, category, content)
 
 ## Scam Taxonomy (canonical, ONE STANDARD across web / mobile / API)
 
-Defined once in `lib/intelligence/src/taxonomy.ts` and re-exported from `@workspace/intelligence`. The OpenAPI spec mirrors these as `ScamCategory` and `DeliveryType` enums.
+Defined once in `lib/intelligence/src/taxonomy.ts` and re-exported from `@workspace/intelligence`. The OpenAPI spec mirrors these as `ScamCategory` and `DeliveryType` enums. Web and mobile artifacts both depend on `@workspace/intelligence` and re-export the canonical types from their local `lib/scam-detect.ts`.
 
-- **`DeliveryType`** = `"link" | "message"` — *how* the content arrived (delivery channel). Stored as `type` column in DB. Lowercase by historic convention.
-- **`ScamCategory`** = `"PHISHING" | "FRAUD" | "IMPERSONATION" | "JOB_SCAM" | "OTP_SCAM" | "GENERIC_THREAT"` — *what kind* of scam. Stored as `category` column in DB. Default `"GENERIC_THREAT"`. The Anthropic prompt asks the model to classify each scan into one of these.
+- **`DeliveryType`** = `"LINK" | "MESSAGE"` — *how* the content arrived (delivery channel). Stored in the `delivery` column. **Always UPPERCASE** — the API rejects lowercase values with HTTP 400.
+- **`ScamCategory`** = `"PHISHING" | "FRAUD" | "IMPERSONATION" | "JOB_SCAM" | "OTP_SCAM" | "GENERIC_THREAT"` — *what kind* of scam. Stored in the `category` column. Default `"GENERIC_THREAT"`. The Anthropic prompt asks the model to classify each scan into one of these.
 
-These are **independent dimensions** — a phishing attack can arrive as a link OR a message. The intel feed (`/api/intel/feed`, `/api/intel/rising`) aggregates by `category`, NOT by delivery type, so trending means "Phishing is hot" rather than "Links are hot". Mobile curated alerts in `alerts.tsx` use `ScamCategory` values so `isTrending()` matches the feed correctly.
+These are **independent dimensions** — a phishing attack can arrive as a link OR a message. The intel feed (`/api/intel/feed`, `/api/intel/rising`) aggregates by `category`, NOT by delivery type.
 
-Helpers in `@workspace/intelligence`: `CATEGORY_LABEL` (human-readable), `CATEGORY_DESCRIPTION`, `isScamCategory`, `toScamCategory` (defensive normalization for unknown / legacy values).
+**Strict AI output rule:** the AI is NOT allowed to return free-form types. Both delivery and category are validated by Zod against the canonical enum at the API boundary, then defensively normalized server-side via `toDeliveryType()` and `toScamCategory()` before insert/format. Any unknown AI category collapses to `GENERIC_THREAT` — never persisted as a free-form string.
+
+Canonical scan/report response shape:
+```ts
+{
+  id: number,
+  delivery: "LINK" | "MESSAGE",
+  category: ScamCategory,
+  verdict: "SAFE" | "CAUTION" | "HIGH_RISK",
+  confidence: 0..100,
+  summary: string,
+  advice: string,
+  threats: string[],
+  createdAt: ISO8601 string
+}
+```
+
+Helpers in `@workspace/intelligence`: `CATEGORY_LABEL`, `CATEGORY_DESCRIPTION`, `DELIVERY_LABEL`, `isScamCategory`, `toScamCategory`, `isDeliveryType`, `toDeliveryType`.
 
 ## Key Commands
 

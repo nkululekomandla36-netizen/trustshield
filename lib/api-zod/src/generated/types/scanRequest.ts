@@ -8,7 +8,7 @@
 import type { DeliveryType } from "./deliveryType";
 
 export interface ScanRequest {
-  type: DeliveryType;
+  delivery: DeliveryType;
   /**
    * @minLength 1
    * @maxLength 5000

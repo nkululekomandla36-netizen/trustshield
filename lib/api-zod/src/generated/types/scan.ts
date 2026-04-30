@@ -11,7 +11,7 @@ import type { ScanVerdict } from "./scanVerdict";
 
 export interface Scan {
   id: number;
-  type: DeliveryType;
+  delivery: DeliveryType;
   category: ScamCategory;
   content: string;
   verdict: ScanVerdict;

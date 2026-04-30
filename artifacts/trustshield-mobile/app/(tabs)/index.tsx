@@ -24,24 +24,12 @@ import {
 
 import { useColors } from "@/hooks/useColors";
 import {
-  detectType,
+  detectDelivery,
   findRedFlags,
   FAMILY_MESSAGE,
-  type ScanType,
+  type DeliveryType,
   type Verdict,
 } from "@/lib/scam-detect";
-
-type Scan = {
-  id: number;
-  type: string;
-  content: string;
-  verdict: string;
-  confidence: number;
-  summary: string;
-  advice: string;
-  threats: string[];
-  createdAt: string;
-};
 
 const VERDICT_LABEL: Record<Verdict, string> = {
   SAFE: "Safe",
@@ -129,8 +117,8 @@ export default function ScanScreen() {
   const { mutate: report, isPending: reporting } = useCreateReport();
   const { data: history = [] } = useGetScanHistory();
 
-  const detectedType: ScanType = useMemo(
-    () => (content.trim() ? detectType(content) : "message"),
+  const detectedDelivery: DeliveryType = useMemo(
+    () => (content.trim() ? detectDelivery(content) : "MESSAGE"),
     [content],
   );
   const redFlags = useMemo(
@@ -152,9 +140,9 @@ export default function ScanScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-    const type = detectType(trimmed);
+    const delivery = detectDelivery(trimmed);
     scan(
-      { data: { type, content: trimmed } },
+      { data: { delivery, content: trimmed } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({
@@ -184,7 +172,7 @@ export default function ScanScreen() {
     report(
       {
         data: {
-          type: result.type as ScanType,
+          delivery: result.delivery,
           category: result.category,
           content: result.content,
         },
@@ -444,7 +432,7 @@ export default function ScanScreen() {
               }}
             >
               <Feather
-                name={detectedType === "link" ? "link" : "message-circle"}
+                name={detectedDelivery === "LINK" ? "link" : "message-circle"}
                 size={11}
                 color={c.mutedForeground}
               />
@@ -455,7 +443,7 @@ export default function ScanScreen() {
                   fontSize: 10.5,
                 }}
               >
-                {detectedType === "link" ? "Link" : "Message"}
+                {detectedDelivery === "LINK" ? "Link" : "Message"}
               </Text>
             </View>
           )}

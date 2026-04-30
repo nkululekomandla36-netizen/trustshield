@@ -12,6 +12,6 @@
 export type DeliveryType = (typeof DeliveryType)[keyof typeof DeliveryType];
 
 export const DeliveryType = {
-  link: "link",
-  message: "message",
+  LINK: "LINK",
+  MESSAGE: "MESSAGE",
 } as const;

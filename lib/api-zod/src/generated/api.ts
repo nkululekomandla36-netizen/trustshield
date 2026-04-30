@@ -21,8 +21,8 @@ export const HealthCheckResponse = zod.object({
 export const createScanBodyContentMax = 5000;
 
 export const CreateScanBody = zod.object({
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),
@@ -34,8 +34,8 @@ export const createScanResponseConfidenceMax = 100;
 
 export const CreateScanResponse = zod.object({
   id: zod.number(),
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),
@@ -75,8 +75,8 @@ export const getScanHistoryResponseConfidenceMax = 100;
 
 export const GetScanHistoryResponseItem = zod.object({
   id: zod.number(),
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),
@@ -121,8 +121,8 @@ export const GetReportsQueryParams = zod.object({
 
 export const GetReportsResponseItem = zod.object({
   id: zod.number(),
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),
@@ -147,8 +147,8 @@ export const GetReportsResponse = zod.array(GetReportsResponseItem);
 export const createReportBodyContentMax = 5000;
 
 export const CreateReportBody = zod.object({
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),
@@ -168,8 +168,8 @@ export const CreateReportBody = zod.object({
 
 export const CreateReportResponse = zod.object({
   id: zod.number(),
-  type: zod
-    .enum(["link", "message"])
+  delivery: zod
+    .enum(["LINK", "MESSAGE"])
     .describe(
       "How the scam content was delivered (delivery channel, not what kind of scam it is)",
     ),

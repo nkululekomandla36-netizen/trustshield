@@ -464,7 +464,7 @@ export default function AlertsScreen() {
                     }}
                   >
                     <Feather
-                      name={r.type === "link" ? "link" : "message-circle"}
+                      name={r.delivery === "LINK" ? "link" : "message-circle"}
                       size={10}
                       color={c.mutedForeground}
                     />
@@ -475,7 +475,7 @@ export default function AlertsScreen() {
                         fontSize: 10,
                       }}
                     >
-                      {r.type}
+                      {r.delivery.toLowerCase()}
                     </Text>
                   </View>
                   <Text

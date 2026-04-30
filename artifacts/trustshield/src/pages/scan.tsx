@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { SecurityScore } from "@/components/security-score";
-import { detectType, findRedFlags, type ScanType } from "@/lib/scam-detect";
+import { detectDelivery, findRedFlags, type DeliveryType } from "@/lib/scam-detect";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -65,8 +65,8 @@ export default function ScanPage() {
 
   const { mutate: scan, data: result, isPending, reset } = useCreateScan();
 
-  const detectedType: ScanType = useMemo(
-    () => (content.trim() ? detectType(content) : "message"),
+  const detectedDelivery: DeliveryType = useMemo(
+    () => (content.trim() ? detectDelivery(content) : "MESSAGE"),
     [content],
   );
   const redFlags = useMemo(
@@ -81,9 +81,9 @@ export default function ScanPage() {
       setError("Please paste a link or message to scan.");
       return;
     }
-    const type = detectType(trimmed);
+    const delivery = detectDelivery(trimmed);
     scan(
-      { data: { type, content: trimmed } },
+      { data: { delivery, content: trimmed } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetScanHistoryQueryKey() });
@@ -142,7 +142,7 @@ export default function ScanPage() {
                 className="absolute top-3 right-3 bg-background/80 border-border text-xs gap-1.5"
                 data-testid="badge-detected-type"
               >
-                {detectedType === "link" ? (
+                {detectedDelivery === "LINK" ? (
                   <>
                     <Link2 className="h-3 w-3" /> Link detected
                   </>
@@ -251,7 +251,7 @@ function VerdictResult({
   onReport,
   onShareFamily,
 }: {
-  scan: { id: number; type: string; content: string; verdict: string; confidence: number; summary: string; advice: string; threats: string[] };
+  scan: { id: number; delivery: DeliveryType; content: string; verdict: string; confidence: number; summary: string; advice: string; threats: string[] };
   onReport: () => void;
   onShareFamily: () => void;
 }) {
@@ -264,7 +264,7 @@ function VerdictResult({
 
   const handleReport = () => {
     report(
-      { data: { type: scan.type as ScanType, content: scan.content } },
+      { data: { delivery: scan.delivery, content: scan.content } },
       {
         onSuccess: () => {
           setReported(true);

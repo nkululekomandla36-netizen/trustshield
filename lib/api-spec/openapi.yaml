@@ -171,7 +171,7 @@ components:
 
     DeliveryType:
       type: string
-      enum: [link, message]
+      enum: [LINK, MESSAGE]
       description: How the scam content was delivered (delivery channel, not what kind of scam it is)
 
     ScamCategory:
@@ -182,14 +182,14 @@ components:
     ScanRequest:
       type: object
       properties:
-        type:
+        delivery:
           $ref: "#/components/schemas/DeliveryType"
         content:
           type: string
           minLength: 1
           maxLength: 5000
       required:
-        - type
+        - delivery
         - content
 
     Scan:
@@ -197,7 +197,7 @@ components:
       properties:
         id:
           type: integer
-        type:
+        delivery:
           $ref: "#/components/schemas/DeliveryType"
         category:
           $ref: "#/components/schemas/ScamCategory"
@@ -223,7 +223,7 @@ components:
           format: date-time
       required:
         - id
-        - type
+        - delivery
         - category
         - content
         - verdict
@@ -236,7 +236,7 @@ components:
     ReportRequest:
       type: object
       properties:
-        type:
+        delivery:
           $ref: "#/components/schemas/DeliveryType"
         category:
           $ref: "#/components/schemas/ScamCategory"
@@ -245,7 +245,7 @@ components:
           minLength: 1
           maxLength: 5000
       required:
-        - type
+        - delivery
         - content
 
     Report:
@@ -253,7 +253,7 @@ components:
       properties:
         id:
           type: integer
-        type:
+        delivery:
           $ref: "#/components/schemas/DeliveryType"
         category:
           $ref: "#/components/schemas/ScamCategory"
@@ -264,7 +264,7 @@ components:
           format: date-time
       required:
         - id
-        - type
+        - delivery
         - category
         - content
         - createdAt

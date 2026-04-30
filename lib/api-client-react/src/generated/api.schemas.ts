@@ -15,8 +15,8 @@ export interface HealthStatus {
 export type DeliveryType = (typeof DeliveryType)[keyof typeof DeliveryType];
 
 export const DeliveryType = {
-  link: "link",
-  message: "message",
+  LINK: "LINK",
+  MESSAGE: "MESSAGE",
 } as const;
 
 /**
@@ -34,7 +34,7 @@ export const ScamCategory = {
 } as const;
 
 export interface ScanRequest {
-  type: DeliveryType;
+  delivery: DeliveryType;
   /**
    * @minLength 1
    * @maxLength 5000
@@ -52,7 +52,7 @@ export const ScanVerdict = {
 
 export interface Scan {
   id: number;
-  type: DeliveryType;
+  delivery: DeliveryType;
   category: ScamCategory;
   content: string;
   verdict: ScanVerdict;
@@ -68,7 +68,7 @@ export interface Scan {
 }
 
 export interface ReportRequest {
-  type: DeliveryType;
+  delivery: DeliveryType;
   category?: ScamCategory;
   /**
    * @minLength 1
@@ -79,7 +79,7 @@ export interface ReportRequest {
 
 export interface Report {
   id: number;
-  type: DeliveryType;
+  delivery: DeliveryType;
   category: ScamCategory;
   content: string;
   createdAt: string;

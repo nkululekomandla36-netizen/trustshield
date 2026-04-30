@@ -6,7 +6,7 @@ export type ScamCategory =
   | "OTP_SCAM"
   | "GENERIC_THREAT";
 
-export type DeliveryType = "link" | "message";
+export type DeliveryType = "LINK" | "MESSAGE";
 
 export const SCAM_CATEGORIES: readonly ScamCategory[] = [
   "PHISHING",
@@ -17,9 +17,13 @@ export const SCAM_CATEGORIES: readonly ScamCategory[] = [
   "GENERIC_THREAT",
 ] as const;
 
-export const DELIVERY_TYPES: readonly DeliveryType[] = ["link", "message"] as const;
+export const DELIVERY_TYPES: readonly DeliveryType[] = [
+  "LINK",
+  "MESSAGE",
+] as const;
 
 export const DEFAULT_CATEGORY: ScamCategory = "GENERIC_THREAT";
+export const DEFAULT_DELIVERY: DeliveryType = "MESSAGE";
 
 export const CATEGORY_LABEL: Record<ScamCategory, string> = {
   PHISHING: "Phishing",
@@ -45,6 +49,11 @@ export const CATEGORY_DESCRIPTION: Record<ScamCategory, string> = {
     "Suspicious content that doesn't match a specific scam pattern.",
 };
 
+export const DELIVERY_LABEL: Record<DeliveryType, string> = {
+  LINK: "Link",
+  MESSAGE: "Message",
+};
+
 export function isScamCategory(value: unknown): value is ScamCategory {
   return (
     typeof value === "string" &&
@@ -65,5 +74,17 @@ export function toScamCategory(
 }
 
 export function isDeliveryType(value: unknown): value is DeliveryType {
-  return value === "link" || value === "message";
+  return value === "LINK" || value === "MESSAGE";
+}
+
+export function toDeliveryType(
+  value: unknown,
+  fallback: DeliveryType = DEFAULT_DELIVERY,
+): DeliveryType {
+  if (isDeliveryType(value)) return value;
+  if (typeof value === "string") {
+    const upper = value.toUpperCase();
+    if (isDeliveryType(upper)) return upper;
+  }
+  return fallback;
 }
