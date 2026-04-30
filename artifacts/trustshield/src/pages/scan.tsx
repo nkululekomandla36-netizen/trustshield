@@ -55,7 +55,7 @@ const VERDICT_META = {
 } as const;
 
 const FAMILY_MESSAGE =
-  "⚠ Be careful of scams. Never share your OTP or banking details with anyone — banks will never ask. If you're unsure about a link or message, check it with TrustShield AI before tapping or replying. ❤";
+  "⚠ Be careful of scams. Never share your OTP or banking details with anyone — banks will never ask. If you're unsure about a link or message, check it with TrustShield before tapping or replying. ❤";
 
 export default function ScanPage() {
   const [content, setContent] = useState("");

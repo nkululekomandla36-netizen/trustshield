@@ -23,7 +23,7 @@ export function Layout({ children }: LayoutProps) {
             <Link href="/scan">
               <div className="flex items-center cursor-pointer">
                 <Shield className="h-6 w-6 text-primary mr-2.5" />
-                <span className="text-lg font-bold text-foreground tracking-tight">TrustShield AI</span>
+                <span className="text-lg font-bold text-foreground tracking-tight">TrustShield</span>
               </div>
             </Link>
 

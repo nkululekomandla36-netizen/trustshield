@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "TrustShield AI"
+title = "TrustShield"
 version = "1.0.0"
 id = "artifacts/trustshield"
 router = "path"
