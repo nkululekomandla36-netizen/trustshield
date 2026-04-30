@@ -128,3 +128,26 @@ export const GetIntelFeedResponse = zod.object({
     }),
   ),
 });
+
+/**
+ * @summary Rising scam types — percentage change vs the previous 24 hours
+ */
+export const getIntelRisingResponseRisingItemCurrentMin = 0;
+
+export const getIntelRisingResponseRisingItemPreviousMin = 0;
+
+export const GetIntelRisingResponse = zod.object({
+  updatedAt: zod.coerce.date(),
+  rising: zod.array(
+    zod.object({
+      type: zod.enum(["link", "message"]),
+      current: zod.number().min(getIntelRisingResponseRisingItemCurrentMin),
+      previous: zod.number().min(getIntelRisingResponseRisingItemPreviousMin),
+      change: zod
+        .number()
+        .describe(
+          "Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative.",
+        ),
+    }),
+  ),
+});

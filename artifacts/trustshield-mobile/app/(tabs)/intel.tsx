@@ -8,7 +8,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useGetIntelFeed } from "@workspace/api-client-react";
+import {
+  useGetIntelFeed,
+  useGetIntelRising,
+} from "@workspace/api-client-react";
 
 import { useColors } from "@/hooks/useColors";
 
@@ -24,8 +27,10 @@ export default function IntelScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { data, isFetching, refetch } = useGetIntelFeed();
+  const { data: risingData, refetch: refetchRising } = useGetIntelRising();
 
   const trending = data?.trending ?? [];
+  const rising = risingData?.rising ?? [];
   const top = trending[0];
   const updatedAt = data?.updatedAt ? new Date(data.updatedAt) : null;
 
@@ -44,6 +49,7 @@ export default function IntelScreen() {
           refreshing={isFetching}
           onRefresh={() => {
             void refetch();
+            void refetchRising();
           }}
           tintColor={c.mutedForeground}
         />
@@ -219,6 +225,105 @@ export default function IntelScreen() {
           })
         )}
       </View>
+
+      {rising.length > 0 && (
+        <>
+          <SectionHeader label="Rising threats" />
+          <View style={{ gap: 10, marginBottom: 24 }}>
+            {rising.map((item) => {
+              const up = item.change > 0;
+              const flat = item.change === 0;
+              const accent = flat
+                ? c.mutedForeground
+                : up
+                  ? c.danger
+                  : c.safe;
+              const accentBg = flat
+                ? c.background
+                : up
+                  ? c.dangerBg
+                  : c.safeBg;
+              const accentBorder = flat
+                ? c.border
+                : up
+                  ? c.dangerBorder
+                  : c.safeBorder;
+              return (
+                <View
+                  key={item.type}
+                  style={{
+                    backgroundColor: c.card,
+                    borderColor: c.border,
+                    borderWidth: 1,
+                    borderRadius: 14,
+                    padding: 14,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text
+                      style={{
+                        color: c.foreground,
+                        fontFamily: "Inter_600SemiBold",
+                        fontSize: 15,
+                      }}
+                    >
+                      {formatType(item.type)}
+                    </Text>
+                    <Text
+                      style={{
+                        color: c.mutedForeground,
+                        fontFamily: "Inter_400Regular",
+                        fontSize: 12,
+                        marginTop: 2,
+                      }}
+                    >
+                      {item.previous} → {item.current} reports vs yesterday
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 4,
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
+                      borderRadius: 999,
+                      backgroundColor: accentBg,
+                      borderWidth: 1,
+                      borderColor: accentBorder,
+                    }}
+                  >
+                    <Feather
+                      name={
+                        flat
+                          ? "minus"
+                          : up
+                            ? "arrow-up-right"
+                            : "arrow-down-right"
+                      }
+                      size={11}
+                      color={accent}
+                    />
+                    <Text
+                      style={{
+                        color: accent,
+                        fontFamily: "Inter_700Bold",
+                        fontSize: 11,
+                        letterSpacing: 0.4,
+                      }}
+                    >
+                      {flat ? "0%" : `${up ? "+" : ""}${item.change}%`}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
 
       <SectionHeader label="System insight" />
       <View

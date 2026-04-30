@@ -1,0 +1,109 @@
+🧠 UPGRADE PHASE: “FROM LIVE FEED → EARLY WARNING SYSTEM”
+We are adding 3 layers:
+🔥 1. Rising Threat Detection (backend logic)
+📲 2. Intel → Alerts → Scan connection
+🧠 3. Smarter insight generation (predictive messages)
+⚡ STEP 1 — ADD “RISING THREAT DETECTION” (BACKEND)
+This compares:
+last 24h vs
+previous 24h
+📡 Add this endpoint
+JavaScript
+app.get("/api/intel/rising", async (req, res) => {
+  const now = new Date();
+  const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const prev24h = new Date(now.getTime() - 48 * 60 * 60 * 1000);
+
+  const current = await prisma.report.groupBy({
+    by: ["type"],
+    where: { createdAt: { gte: last24h } },
+    _count: { type: true }
+  });
+
+  const previous = await prisma.report.groupBy({
+    by: ["type"],
+    where: {
+      createdAt: {
+        gte: prev24h,
+        lt: last24h
+      }
+    },
+    _count: { type: true }
+  });
+
+  const prevMap = new Map(
+    previous.map((p) => [p.type, p._count.type])
+  );
+
+  const rising = current.map((c) => {
+    const prev = prevMap.get(c.type) || 0;
+    const change = prev === 0 ? 100 : ((c._count.type - prev) / prev) * 100;
+
+    return {
+      type: c.type,
+      current: c._count.type,
+      previous: prev,
+      change: Math.round(change)
+    };
+  });
+
+  rising.sort((a, b) => b.change - a.change);
+
+  res.json({
+    updatedAt: now,
+    rising: rising.slice(0, 5)
+  });
+});
+🧠 What this gives you
+You now detect:
+↑ OTP scams increasing 40%
+↑ bank fraud spiking
+↓ fake job scams dropping
+👉 This is predictive intelligence foundation
+📱 STEP 2 — CONNECT IT TO INTEL SCREEN
+Now we upgrade your Intel tab.
+Add hook:
+TypeScript
+const { data: risingData } = useGetIntelRising();
+📊 Add section in Intel screen:
+TypeScript
+<View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+  <Text style={{ color: colors.text, fontSize: 18, fontWeight: "600" }}>
+    📈 Rising Threats
+  </Text>
+
+  {risingData?.rising?.map((item, index) => (
+    <View
+      key={index}
+      style={{
+        marginTop: 10,
+        backgroundColor: colors.card,
+        padding: 12,
+        borderRadius: 10
+      }}
+    >
+      <Text style={{ color: colors.text }}>
+        {item.type.replace("_", " ")}
+      </Text>
+
+      <Text style={{ color: item.change > 0 ? "#ff4d4d" : "#4caf50" }}>
+        {item.change > 0 ? "↑" : "↓"} {item.change}%
+      </Text>
+    </View>
+  ))}
+</View>
+🚨 STEP 3 — CONNECT INTEL → ALERTS (IMPORTANT)
+Now we make system unified.
+In Alerts tab:
+Add logic:
+TypeScript
+const isTrending = (type) => {
+  return data?.trending?.some((t) => t.type === type);
+};
+Then enhance alert cards:
+TypeScript
+{isTrending(alert.type) && (
+  <Text style={{ color: "#ff4d4d", marginTop: 4 }}>
+    🚨 Currently trending scam
+  </Text>
+)}

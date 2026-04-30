@@ -60,6 +60,11 @@ export default function AlertsScreen() {
   const { data: intel } = useGetIntelFeed();
   const trending = intel?.trending ?? [];
 
+  const isTrending = (type: string) =>
+    trending.some(
+      (t) => t.type.toLowerCase() === type.toLowerCase(),
+    );
+
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
 
   return (
@@ -291,6 +296,34 @@ export default function AlertsScreen() {
                 >
                   {alert.description}
                 </Text>
+                {isTrending(alert.type) && (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 5,
+                      marginTop: 8,
+                      alignSelf: "flex-start",
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                      borderRadius: 999,
+                      backgroundColor: c.dangerBg,
+                      borderWidth: 1,
+                      borderColor: c.dangerBorder,
+                    }}
+                  >
+                    <Feather name="radio" size={10} color={c.danger} />
+                    <Text
+                      style={{
+                        color: c.danger,
+                        fontFamily: "Inter_600SemiBold",
+                        fontSize: 10.5,
+                      }}
+                    >
+                      Currently trending scam
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
           );

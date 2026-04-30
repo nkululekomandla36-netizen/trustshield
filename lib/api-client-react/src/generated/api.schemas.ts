@@ -111,6 +111,29 @@ export interface IntelFeed {
   trending: TrendingType[];
 }
 
+export type RisingThreatType =
+  (typeof RisingThreatType)[keyof typeof RisingThreatType];
+
+export const RisingThreatType = {
+  link: "link",
+  message: "message",
+} as const;
+
+export interface RisingThreat {
+  type: RisingThreatType;
+  /** @minimum 0 */
+  current: number;
+  /** @minimum 0 */
+  previous: number;
+  /** Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative. */
+  change: number;
+}
+
+export interface IntelRising {
+  updatedAt: string;
+  rising: RisingThreat[];
+}
+
 export type GetScanHistoryParams = {
   limit?: number;
 };

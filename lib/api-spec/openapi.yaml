@@ -146,6 +146,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/IntelFeed"
 
+  /intel/rising:
+    get:
+      operationId: getIntelRising
+      tags: [intel]
+      summary: Rising scam types — percentage change vs the previous 24 hours
+      responses:
+        "200":
+          description: Rising threat detection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntelRising"
+
 components:
   schemas:
     HealthStatus:
@@ -269,3 +282,38 @@ components:
       required:
         - updatedAt
         - trending
+
+    RisingThreat:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [link, message]
+        current:
+          type: integer
+          minimum: 0
+        previous:
+          type: integer
+          minimum: 0
+        change:
+          type: integer
+          description: Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative.
+      required:
+        - type
+        - current
+        - previous
+        - change
+
+    IntelRising:
+      type: object
+      properties:
+        updatedAt:
+          type: string
+          format: date-time
+        rising:
+          type: array
+          items:
+            $ref: "#/components/schemas/RisingThreat"
+      required:
+        - updatedAt
+        - rising

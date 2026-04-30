@@ -21,6 +21,7 @@ import type {
   GetScanHistoryParams,
   HealthStatus,
   IntelFeed,
+  IntelRising,
   Report,
   ReportRequest,
   Scan,
@@ -704,6 +705,81 @@ export function useGetIntelFeed<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetIntelFeedQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Rising scam types — percentage change vs the previous 24 hours
+ */
+export const getGetIntelRisingUrl = () => {
+  return `/api/intel/rising`;
+};
+
+export const getIntelRising = async (
+  options?: RequestInit,
+): Promise<IntelRising> => {
+  return customFetch<IntelRising>(getGetIntelRisingUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetIntelRisingQueryKey = () => {
+  return [`/api/intel/rising`] as const;
+};
+
+export const getGetIntelRisingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getIntelRising>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getIntelRising>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetIntelRisingQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getIntelRising>>> = ({
+    signal,
+  }) => getIntelRising({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getIntelRising>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetIntelRisingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getIntelRising>>
+>;
+export type GetIntelRisingQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Rising scam types — percentage change vs the previous 24 hours
+ */
+
+export function useGetIntelRising<
+  TData = Awaited<ReturnType<typeof getIntelRising>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getIntelRising>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetIntelRisingQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
