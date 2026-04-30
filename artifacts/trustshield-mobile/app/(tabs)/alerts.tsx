@@ -9,7 +9,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useGetReports, useGetIntelFeed } from "@workspace/api-client-react";
-import { buildUnifiedIntel } from "@workspace/intelligence";
+import {
+  buildUnifiedIntel,
+  CATEGORY_LABEL,
+  type ScamCategory,
+} from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
 import { timeAgo } from "@/lib/scam-detect";
@@ -17,7 +21,7 @@ import { timeAgo } from "@/lib/scam-detect";
 type Risk = "HIGH" | "MEDIUM";
 
 interface CuratedAlert {
-  type: string;
+  category: ScamCategory;
   title: string;
   description: string;
   risk: Risk;
@@ -25,28 +29,28 @@ interface CuratedAlert {
 
 const CURATED_ALERTS: CuratedAlert[] = [
   {
-    type: "PHISHING",
+    category: "PHISHING",
     title: "FNB Fake Login Alert",
     description:
       "Fake FNB links asking users to verify their accounts and enter banking login details.",
     risk: "HIGH",
   },
   {
-    type: "SCAM",
+    category: "FRAUD",
     title: "MTN WhatsApp Giveaway",
     description:
       "Messages claiming you won money or airtime, asking for your banking details and ID number.",
     risk: "HIGH",
   },
   {
-    type: "FRAUD",
+    category: "OTP_SCAM",
     title: "SARS Refund Scam",
     description:
       "Emails requesting your OTP or banking details to release a tax refund. SARS will never ask for this.",
     risk: "HIGH",
   },
   {
-    type: "JOB",
+    category: "JOB_SCAM",
     title: "Work From Home Scam",
     description:
       "Fake job offers asking for an upfront registration or training fee before you can start.",
@@ -61,10 +65,8 @@ export default function AlertsScreen() {
   const { data: feed } = useGetIntelFeed();
   const intel = buildUnifiedIntel(feed?.trending);
 
-  const isTrending = (type: string) =>
-    intel.trending.some(
-      (t) => t.type.toLowerCase() === type.toLowerCase(),
-    );
+  const isTrending = (category: ScamCategory) =>
+    intel.trending.some((t) => t.category === category);
 
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
 
@@ -149,7 +151,7 @@ export default function AlertsScreen() {
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {intel.trending.map((t) => (
               <View
-                key={t.type}
+                key={t.category}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
@@ -169,7 +171,7 @@ export default function AlertsScreen() {
                     fontSize: 11.5,
                   }}
                 >
-                  {t.type}
+                  {CATEGORY_LABEL[t.category]}
                 </Text>
                 <View
                   style={{
@@ -285,7 +287,7 @@ export default function AlertsScreen() {
                     marginBottom: 6,
                   }}
                 >
-                  {alert.type}
+                  {CATEGORY_LABEL[alert.category]}
                 </Text>
                 <Text
                   style={{
@@ -297,7 +299,7 @@ export default function AlertsScreen() {
                 >
                   {alert.description}
                 </Text>
-                {isTrending(alert.type) && (
+                {isTrending(alert.category) && (
                   <View
                     style={{
                       flexDirection: "row",
@@ -425,8 +427,29 @@ export default function AlertsScreen() {
                     alignItems: "center",
                     gap: 8,
                     marginBottom: 4,
+                    flexWrap: "wrap",
                   }}
                 >
+                  <View
+                    style={{
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                      borderRadius: 5,
+                      backgroundColor: c.dangerBg,
+                      borderWidth: 1,
+                      borderColor: c.dangerBorder,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: c.danger,
+                        fontFamily: "Inter_600SemiBold",
+                        fontSize: 10,
+                      }}
+                    >
+                      {CATEGORY_LABEL[r.category]}
+                    </Text>
+                  </View>
                   <View
                     style={{
                       flexDirection: "row",

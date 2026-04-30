@@ -182,7 +182,13 @@ export default function ScanScreen() {
   const handleReport = () => {
     if (!result) return;
     report(
-      { data: { type: result.type as ScanType, content: result.content } },
+      {
+        data: {
+          type: result.type as ScanType,
+          category: result.category,
+          content: result.content,
+        },
+      },
       {
         onSuccess: () => {
           setReported(true);

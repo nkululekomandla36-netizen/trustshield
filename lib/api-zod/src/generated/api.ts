@@ -23,7 +23,9 @@ export const createScanBodyContentMax = 5000;
 export const CreateScanBody = zod.object({
   type: zod
     .enum(["link", "message"])
-    .describe("Whether scanning a URL or a text message"),
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
   content: zod.string().min(1).max(createScanBodyContentMax),
 });
 
@@ -32,7 +34,21 @@ export const createScanResponseConfidenceMax = 100;
 
 export const CreateScanResponse = zod.object({
   id: zod.number(),
-  type: zod.enum(["link", "message"]),
+  type: zod
+    .enum(["link", "message"])
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
   verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
   confidence: zod
@@ -59,7 +75,21 @@ export const getScanHistoryResponseConfidenceMax = 100;
 
 export const GetScanHistoryResponseItem = zod.object({
   id: zod.number(),
-  type: zod.enum(["link", "message"]),
+  type: zod
+    .enum(["link", "message"])
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
   verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
   confidence: zod
@@ -91,7 +121,21 @@ export const GetReportsQueryParams = zod.object({
 
 export const GetReportsResponseItem = zod.object({
   id: zod.number(),
-  type: zod.enum(["link", "message"]),
+  type: zod
+    .enum(["link", "message"])
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
   createdAt: zod.coerce.date(),
 });
@@ -103,19 +147,48 @@ export const GetReportsResponse = zod.array(GetReportsResponseItem);
 export const createReportBodyContentMax = 5000;
 
 export const CreateReportBody = zod.object({
-  type: zod.enum(["link", "message"]),
+  type: zod
+    .enum(["link", "message"])
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .optional()
+    .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string().min(1).max(createReportBodyContentMax),
 });
 
 export const CreateReportResponse = zod.object({
   id: zod.number(),
-  type: zod.enum(["link", "message"]),
+  type: zod
+    .enum(["link", "message"])
+    .describe(
+      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+    ),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
   createdAt: zod.coerce.date(),
 });
 
 /**
- * @summary Trending scam types from community reports in the last 24 hours
+ * @summary Trending scam categories from community reports in the last 24 hours
  */
 export const getIntelFeedResponseTrendingItemCountMin = 0;
 
@@ -123,14 +196,25 @@ export const GetIntelFeedResponse = zod.object({
   updatedAt: zod.coerce.date(),
   trending: zod.array(
     zod.object({
-      type: zod.enum(["link", "message"]),
+      category: zod
+        .enum([
+          "PHISHING",
+          "FRAUD",
+          "IMPERSONATION",
+          "JOB_SCAM",
+          "OTP_SCAM",
+          "GENERIC_THREAT",
+        ])
+        .describe(
+          "What KIND of scam this is. Independent of delivery channel.",
+        ),
       count: zod.number().min(getIntelFeedResponseTrendingItemCountMin),
     }),
   ),
 });
 
 /**
- * @summary Rising scam types — percentage change vs the previous 24 hours
+ * @summary Rising scam categories — percentage change vs the previous 24 hours
  */
 export const getIntelRisingResponseRisingItemCurrentMin = 0;
 
@@ -140,7 +224,18 @@ export const GetIntelRisingResponse = zod.object({
   updatedAt: zod.coerce.date(),
   rising: zod.array(
     zod.object({
-      type: zod.enum(["link", "message"]),
+      category: zod
+        .enum([
+          "PHISHING",
+          "FRAUD",
+          "IMPERSONATION",
+          "JOB_SCAM",
+          "OTP_SCAM",
+          "GENERIC_THREAT",
+        ])
+        .describe(
+          "What KIND of scam this is. Independent of delivery channel.",
+        ),
       current: zod.number().min(getIntelRisingResponseRisingItemCurrentMin),
       previous: zod.number().min(getIntelRisingResponseRisingItemPreviousMin),
       change: zod

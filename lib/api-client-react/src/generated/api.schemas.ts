@@ -10,32 +10,37 @@ export interface HealthStatus {
 }
 
 /**
- * Whether scanning a URL or a text message
+ * How the scam content was delivered (delivery channel, not what kind of scam it is)
  */
-export type ScanRequestType =
-  (typeof ScanRequestType)[keyof typeof ScanRequestType];
+export type DeliveryType = (typeof DeliveryType)[keyof typeof DeliveryType];
 
-export const ScanRequestType = {
+export const DeliveryType = {
   link: "link",
   message: "message",
 } as const;
 
+/**
+ * What KIND of scam this is. Independent of delivery channel.
+ */
+export type ScamCategory = (typeof ScamCategory)[keyof typeof ScamCategory];
+
+export const ScamCategory = {
+  PHISHING: "PHISHING",
+  FRAUD: "FRAUD",
+  IMPERSONATION: "IMPERSONATION",
+  JOB_SCAM: "JOB_SCAM",
+  OTP_SCAM: "OTP_SCAM",
+  GENERIC_THREAT: "GENERIC_THREAT",
+} as const;
+
 export interface ScanRequest {
-  /** Whether scanning a URL or a text message */
-  type: ScanRequestType;
+  type: DeliveryType;
   /**
    * @minLength 1
    * @maxLength 5000
    */
   content: string;
 }
-
-export type ScanType = (typeof ScanType)[keyof typeof ScanType];
-
-export const ScanType = {
-  link: "link",
-  message: "message",
-} as const;
 
 export type ScanVerdict = (typeof ScanVerdict)[keyof typeof ScanVerdict];
 
@@ -47,7 +52,8 @@ export const ScanVerdict = {
 
 export interface Scan {
   id: number;
-  type: ScanType;
+  type: DeliveryType;
+  category: ScamCategory;
   content: string;
   verdict: ScanVerdict;
   /**
@@ -61,16 +67,9 @@ export interface Scan {
   createdAt: string;
 }
 
-export type ReportRequestType =
-  (typeof ReportRequestType)[keyof typeof ReportRequestType];
-
-export const ReportRequestType = {
-  link: "link",
-  message: "message",
-} as const;
-
 export interface ReportRequest {
-  type: ReportRequestType;
+  type: DeliveryType;
+  category?: ScamCategory;
   /**
    * @minLength 1
    * @maxLength 5000
@@ -78,49 +77,27 @@ export interface ReportRequest {
   content: string;
 }
 
-export type ReportType = (typeof ReportType)[keyof typeof ReportType];
-
-export const ReportType = {
-  link: "link",
-  message: "message",
-} as const;
-
 export interface Report {
   id: number;
-  type: ReportType;
+  type: DeliveryType;
+  category: ScamCategory;
   content: string;
   createdAt: string;
 }
 
-export type TrendingTypeType =
-  (typeof TrendingTypeType)[keyof typeof TrendingTypeType];
-
-export const TrendingTypeType = {
-  link: "link",
-  message: "message",
-} as const;
-
-export interface TrendingType {
-  type: TrendingTypeType;
+export interface TrendingCategory {
+  category: ScamCategory;
   /** @minimum 0 */
   count: number;
 }
 
 export interface IntelFeed {
   updatedAt: string;
-  trending: TrendingType[];
+  trending: TrendingCategory[];
 }
 
-export type RisingThreatType =
-  (typeof RisingThreatType)[keyof typeof RisingThreatType];
-
-export const RisingThreatType = {
-  link: "link",
-  message: "message",
-} as const;
-
-export interface RisingThreat {
-  type: RisingThreatType;
+export interface RisingCategory {
+  category: ScamCategory;
   /** @minimum 0 */
   current: number;
   /** @minimum 0 */
@@ -131,7 +108,7 @@ export interface RisingThreat {
 
 export interface IntelRising {
   updatedAt: string;
-  rising: RisingThreat[];
+  rising: RisingCategory[];
 }
 
 export type GetScanHistoryParams = {

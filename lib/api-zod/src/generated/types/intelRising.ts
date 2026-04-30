@@ -5,9 +5,9 @@
  * TrustShield — personal scam scanner
  * OpenAPI spec version: 0.1.0
  */
-import type { RisingThreat } from "./risingThreat";
+import type { RisingCategory } from "./risingCategory";
 
 export interface IntelRising {
   updatedAt: Date;
-  rising: RisingThreat[];
+  rising: RisingCategory[];
 }

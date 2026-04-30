@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, reportsTable } from "@workspace/db";
 import { desc } from "drizzle-orm";
 import { CreateReportBody } from "@workspace/api-zod";
+import { toScamCategory, DEFAULT_CATEGORY } from "@workspace/intelligence";
 
 const router = Router();
 
@@ -23,16 +24,26 @@ router.post("/reports", async (req, res) => {
     return res.status(400).json({ error: "Invalid request", details: body.error });
   }
 
+  const category = toScamCategory(body.data.category, DEFAULT_CATEGORY);
+
   const [saved] = await db
     .insert(reportsTable)
-    .values({ type: body.data.type, content: body.data.content })
+    .values({
+      type: body.data.type,
+      category,
+      content: body.data.content,
+    })
     .returning();
 
   return res.json(formatReport(saved));
 });
 
 function formatReport(r: typeof reportsTable.$inferSelect) {
-  return { ...r, createdAt: r.createdAt.toISOString() };
+  return {
+    ...r,
+    category: toScamCategory(r.category, DEFAULT_CATEGORY),
+    createdAt: r.createdAt.toISOString(),
+  };
 }
 
 export default router;

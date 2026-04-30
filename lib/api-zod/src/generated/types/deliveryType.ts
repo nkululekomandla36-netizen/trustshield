@@ -7,12 +7,11 @@
  */
 
 /**
- * Whether scanning a URL or a text message
+ * How the scam content was delivered (delivery channel, not what kind of scam it is)
  */
-export type ScanRequestType =
-  (typeof ScanRequestType)[keyof typeof ScanRequestType];
+export type DeliveryType = (typeof DeliveryType)[keyof typeof DeliveryType];
 
-export const ScanRequestType = {
+export const DeliveryType = {
   link: "link",
   message: "message",
 } as const;

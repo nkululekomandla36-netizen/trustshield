@@ -137,7 +137,7 @@ paths:
     get:
       operationId: getIntelFeed
       tags: [intel]
-      summary: Trending scam types from community reports in the last 24 hours
+      summary: Trending scam categories from community reports in the last 24 hours
       responses:
         "200":
           description: Threat intelligence feed
@@ -150,7 +150,7 @@ paths:
     get:
       operationId: getIntelRising
       tags: [intel]
-      summary: Rising scam types — percentage change vs the previous 24 hours
+      summary: Rising scam categories — percentage change vs the previous 24 hours
       responses:
         "200":
           description: Rising threat detection
@@ -169,13 +169,21 @@ components:
       required:
         - status
 
+    DeliveryType:
+      type: string
+      enum: [link, message]
+      description: How the scam content was delivered (delivery channel, not what kind of scam it is)
+
+    ScamCategory:
+      type: string
+      enum: [PHISHING, FRAUD, IMPERSONATION, JOB_SCAM, OTP_SCAM, GENERIC_THREAT]
+      description: What KIND of scam this is. Independent of delivery channel.
+
     ScanRequest:
       type: object
       properties:
         type:
-          type: string
-          enum: [link, message]
-          description: Whether scanning a URL or a text message
+          $ref: "#/components/schemas/DeliveryType"
         content:
           type: string
           minLength: 1
@@ -190,8 +198,9 @@ components:
         id:
           type: integer
         type:
-          type: string
-          enum: [link, message]
+          $ref: "#/components/schemas/DeliveryType"
+        category:
+          $ref: "#/components/schemas/ScamCategory"
         content:
           type: string
         verdict:
@@ -215,6 +224,7 @@ components:
       required:
         - id
         - type
+        - category
         - content
         - verdict
         - confidence
@@ -227,8 +237,9 @@ components:
       type: object
       properties:
         type:
-          type: string
-          enum: [link, message]
+          $ref: "#/components/schemas/DeliveryType"
+        category:
+          $ref: "#/components/schemas/ScamCategory"
         content:
           type: string
           minLength: 1
@@ -243,8 +254,9 @@ components:
         id:
           type: integer
         type:
-          type: string
-          enum: [link, message]
+          $ref: "#/components/schemas/DeliveryType"
+        category:
+          $ref: "#/components/schemas/ScamCategory"
         content:
           type: string
         createdAt:
@@ -253,20 +265,20 @@ components:
       required:
         - id
         - type
+        - category
         - content
         - createdAt
 
-    TrendingType:
+    TrendingCategory:
       type: object
       properties:
-        type:
-          type: string
-          enum: [link, message]
+        category:
+          $ref: "#/components/schemas/ScamCategory"
         count:
           type: integer
           minimum: 0
       required:
-        - type
+        - category
         - count
 
     IntelFeed:
@@ -278,17 +290,16 @@ components:
         trending:
           type: array
           items:
-            $ref: "#/components/schemas/TrendingType"
+            $ref: "#/components/schemas/TrendingCategory"
       required:
         - updatedAt
         - trending
 
-    RisingThreat:
+    RisingCategory:
       type: object
       properties:
-        type:
-          type: string
-          enum: [link, message]
+        category:
+          $ref: "#/components/schemas/ScamCategory"
         current:
           type: integer
           minimum: 0
@@ -299,7 +310,7 @@ components:
           type: integer
           description: Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative.
       required:
-        - type
+        - category
         - current
         - previous
         - change
@@ -313,7 +324,7 @@ components:
         rising:
           type: array
           items:
-            $ref: "#/components/schemas/RisingThreat"
+            $ref: "#/components/schemas/RisingCategory"
       required:
         - updatedAt
         - rising

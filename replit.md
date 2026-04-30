@@ -37,8 +37,19 @@ TrustShield — a personal scam scanner for everyday users. Paste any suspicious
 
 ## DB Tables
 
-- `scans` — Saved scan results (type, content, verdict, confidence, summary, advice, threats[])
-- `reports` — User-submitted scam reports (type, content)
+- `scans` — Saved scan results (type, category, content, verdict, confidence, summary, advice, threats[])
+- `reports` — User-submitted scam reports (type, category, content)
+
+## Scam Taxonomy (canonical, ONE STANDARD across web / mobile / API)
+
+Defined once in `lib/intelligence/src/taxonomy.ts` and re-exported from `@workspace/intelligence`. The OpenAPI spec mirrors these as `ScamCategory` and `DeliveryType` enums.
+
+- **`DeliveryType`** = `"link" | "message"` — *how* the content arrived (delivery channel). Stored as `type` column in DB. Lowercase by historic convention.
+- **`ScamCategory`** = `"PHISHING" | "FRAUD" | "IMPERSONATION" | "JOB_SCAM" | "OTP_SCAM" | "GENERIC_THREAT"` — *what kind* of scam. Stored as `category` column in DB. Default `"GENERIC_THREAT"`. The Anthropic prompt asks the model to classify each scan into one of these.
+
+These are **independent dimensions** — a phishing attack can arrive as a link OR a message. The intel feed (`/api/intel/feed`, `/api/intel/rising`) aggregates by `category`, NOT by delivery type, so trending means "Phishing is hot" rather than "Links are hot". Mobile curated alerts in `alerts.tsx` use `ScamCategory` values so `isTrending()` matches the feed correctly.
+
+Helpers in `@workspace/intelligence`: `CATEGORY_LABEL` (human-readable), `CATEGORY_DESCRIPTION`, `isScamCategory`, `toScamCategory` (defensive normalization for unknown / legacy values).
 
 ## Key Commands
 

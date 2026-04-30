@@ -12,15 +12,25 @@ import {
   useGetIntelFeed,
   useGetIntelRising,
 } from "@workspace/api-client-react";
-import { buildUnifiedIntel, HOT_THRESHOLD } from "@workspace/intelligence";
+import {
+  buildUnifiedIntel,
+  HOT_THRESHOLD,
+  CATEGORY_LABEL,
+  type ScamCategory,
+} from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
 
-function formatType(type: string): string {
-  return type
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
+type IconName = React.ComponentProps<typeof Feather>["name"];
+
+const CATEGORY_ICON: Record<ScamCategory, IconName> = {
+  PHISHING: "shield-off",
+  FRAUD: "credit-card",
+  IMPERSONATION: "user-x",
+  JOB_SCAM: "briefcase",
+  OTP_SCAM: "key",
+  GENERIC_THREAT: "alert-triangle",
+};
 
 export default function IntelScreen() {
   const c = useColors();
@@ -140,7 +150,7 @@ export default function IntelScreen() {
             const accentBorder = isHot ? c.dangerBorder : c.cautionBorder;
             return (
               <View
-                key={item.type}
+                key={item.category}
                 style={{
                   backgroundColor: c.card,
                   borderColor: c.border,
@@ -163,7 +173,7 @@ export default function IntelScreen() {
                   }}
                 >
                   <Feather
-                    name={item.type === "link" ? "link" : "message-circle"}
+                    name={CATEGORY_ICON[item.category]}
                     size={17}
                     color={accent}
                   />
@@ -176,7 +186,7 @@ export default function IntelScreen() {
                       fontSize: 15,
                     }}
                   >
-                    {formatType(item.type)}
+                    {CATEGORY_LABEL[item.category]}
                   </Text>
                   <Text
                     style={{
@@ -247,7 +257,7 @@ export default function IntelScreen() {
                   : c.safeBorder;
               return (
                 <View
-                  key={item.type}
+                  key={item.category}
                   style={{
                     backgroundColor: c.card,
                     borderColor: c.border,
@@ -267,7 +277,7 @@ export default function IntelScreen() {
                         fontSize: 15,
                       }}
                     >
-                      {formatType(item.type)}
+                      {CATEGORY_LABEL[item.category]}
                     </Text>
                     <Text
                       style={{

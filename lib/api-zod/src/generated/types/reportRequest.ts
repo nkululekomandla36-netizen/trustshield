@@ -5,10 +5,12 @@
  * TrustShield — personal scam scanner
  * OpenAPI spec version: 0.1.0
  */
-import type { ReportRequestType } from "./reportRequestType";
+import type { DeliveryType } from "./deliveryType";
+import type { ScamCategory } from "./scamCategory";
 
 export interface ReportRequest {
-  type: ReportRequestType;
+  type: DeliveryType;
+  category?: ScamCategory;
   /**
    * @minLength 1
    * @maxLength 5000

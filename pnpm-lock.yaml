@@ -175,6 +175,9 @@ importers:
       '@workspace/integrations-anthropic-ai':
         specifier: workspace:*
         version: link:../../lib/integrations-anthropic-ai
+      '@workspace/intelligence':
+        specifier: workspace:*
+        version: link:../../lib/intelligence
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7

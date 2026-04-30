@@ -5,10 +5,10 @@
  * TrustShield — personal scam scanner
  * OpenAPI spec version: 0.1.0
  */
-import type { TrendingTypeType } from "./trendingTypeType";
+import type { ScamCategory } from "./scamCategory";
 
-export interface TrendingType {
-  type: TrendingTypeType;
+export interface TrendingCategory {
+  category: ScamCategory;
   /** @minimum 0 */
   count: number;
 }

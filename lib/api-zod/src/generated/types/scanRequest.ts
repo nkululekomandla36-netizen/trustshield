@@ -5,11 +5,10 @@
  * TrustShield — personal scam scanner
  * OpenAPI spec version: 0.1.0
  */
-import type { ScanRequestType } from "./scanRequestType";
+import type { DeliveryType } from "./deliveryType";
 
 export interface ScanRequest {
-  /** Whether scanning a URL or a text message */
-  type: ScanRequestType;
+  type: DeliveryType;
   /**
    * @minLength 1
    * @maxLength 5000

@@ -1,11 +1,13 @@
+import type { ScamCategory } from "./taxonomy";
+import { CATEGORY_LABEL } from "./taxonomy";
+
 export type IntelItem = {
-  type: string;
+  category: ScamCategory;
   count: number;
-  previousCount?: number;
 };
 
 export type RisingItem = {
-  type: string;
+  category: ScamCategory;
   current: number;
   previous: number;
   change: number;
@@ -22,12 +24,6 @@ export type UnifiedIntel = {
 };
 
 export const HOT_THRESHOLD = 10;
-
-const format = (type: string) =>
-  type
-    .replace(/_/g, " ")
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (l) => l.toUpperCase());
 
 export function buildUnifiedIntel(
   trending: IntelItem[] = [],
@@ -53,18 +49,18 @@ export function buildUnifiedIntel(
   let insight = "Collecting intelligence...";
 
   if (topTrend) {
-    const name = format(topTrend.type);
+    const name = CATEGORY_LABEL[topTrend.category];
 
     if (topTrend.count >= HOT_THRESHOLD) {
-      insight = `${name} is experiencing a MAJOR spike — avoid interactions.`;
+      insight = `${name} scams are seeing a MAJOR spike — avoid interactions.`;
     } else {
       insight = `${name} is currently the most active scam pattern.`;
     }
   }
 
   if (topRising && topRising.change > 50) {
-    const name = format(topRising.type);
-    insight = `${name} is rapidly increasing (+${topRising.change}%) — emerging threat detected.`;
+    const name = CATEGORY_LABEL[topRising.category];
+    insight = `${name} scams are rapidly increasing (+${topRising.change}%) — emerging threat detected.`;
   }
 
   return {

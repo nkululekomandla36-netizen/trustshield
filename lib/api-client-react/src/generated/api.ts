@@ -639,7 +639,7 @@ export const useCreateReport = <
 };
 
 /**
- * @summary Trending scam types from community reports in the last 24 hours
+ * @summary Trending scam categories from community reports in the last 24 hours
  */
 export const getGetIntelFeedUrl = () => {
   return `/api/intel/feed`;
@@ -690,7 +690,7 @@ export type GetIntelFeedQueryResult = NonNullable<
 export type GetIntelFeedQueryError = ErrorType<unknown>;
 
 /**
- * @summary Trending scam types from community reports in the last 24 hours
+ * @summary Trending scam categories from community reports in the last 24 hours
  */
 
 export function useGetIntelFeed<
@@ -714,7 +714,7 @@ export function useGetIntelFeed<
 }
 
 /**
- * @summary Rising scam types — percentage change vs the previous 24 hours
+ * @summary Rising scam categories — percentage change vs the previous 24 hours
  */
 export const getGetIntelRisingUrl = () => {
   return `/api/intel/rising`;
@@ -765,7 +765,7 @@ export type GetIntelRisingQueryResult = NonNullable<
 export type GetIntelRisingQueryError = ErrorType<unknown>;
 
 /**
- * @summary Rising scam types — percentage change vs the previous 24 hours
+ * @summary Rising scam categories — percentage change vs the previous 24 hours
  */
 
 export function useGetIntelRising<

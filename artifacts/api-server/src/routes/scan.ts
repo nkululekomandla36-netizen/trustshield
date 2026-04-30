@@ -3,24 +3,34 @@ import { db, scansTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { CreateScanBody } from "@workspace/api-zod";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
+import {
+  type ScamCategory,
+  toScamCategory,
+  SCAM_CATEGORIES,
+  DEFAULT_CATEGORY,
+} from "@workspace/intelligence";
 
 const router = Router();
 
 interface AIVerdict {
   verdict: "SAFE" | "CAUTION" | "HIGH_RISK";
   confidence: number;
+  category: ScamCategory;
   summary: string;
   advice: string;
   threats: string[];
 }
 
 function buildPrompt(type: "link" | "message", content: string): string {
+  const categoryList = SCAM_CATEGORIES.join(" | ");
+
   const common = `You are a cybersecurity assistant for everyday users. Analyze the following ${type} for signs of phishing, scams, fraud, or malicious intent.
 
 Respond with ONLY a single valid JSON object — no markdown, no code fences, no commentary. Use this exact shape:
 {
   "verdict": "SAFE" | "CAUTION" | "HIGH_RISK",
   "confidence": <integer 0-100>,
+  "category": "${categoryList}",
   "summary": "<one short sentence describing what this is>",
   "advice": "<2-3 sentence plain-language guidance for a non-technical person>",
   "threats": ["<short label for each red flag, max 6 items>"]
@@ -30,6 +40,14 @@ Verdict guidance:
 - SAFE: looks legitimate, no red flags
 - CAUTION: some suspicious indicators but not clearly malicious
 - HIGH_RISK: clear scam, phishing, or fraud indicators
+
+Category guidance — pick the SINGLE best match:
+- PHISHING: fake login pages, lookalike domains, credential-stealing forms
+- FRAUD: money/banking scams, fake refunds, payment requests, investment fraud
+- IMPERSONATION: pretending to be a trusted brand, agency, or person
+- JOB_SCAM: fake job offers, work-from-home schemes, upfront fees
+- OTP_SCAM: requests for one-time passwords, PINs, or verification codes
+- GENERIC_THREAT: suspicious but doesn't fit above categories, or content is SAFE
 
 `;
 
@@ -63,6 +81,7 @@ function parseVerdict(text: string): AIVerdict {
     return {
       verdict,
       confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence ?? 50)))),
+      category: toScamCategory(parsed.category, DEFAULT_CATEGORY),
       summary: String(parsed.summary ?? "Analysis complete."),
       advice: String(parsed.advice ?? "Treat this with caution and verify through official channels."),
       threats: Array.isArray(parsed.threats) ? parsed.threats.map(String).slice(0, 6) : [],
@@ -71,6 +90,7 @@ function parseVerdict(text: string): AIVerdict {
     return {
       verdict: "CAUTION",
       confidence: 50,
+      category: DEFAULT_CATEGORY,
       summary: "Could not fully analyze this content.",
       advice: "Treat this as suspicious. Do not click links, share personal information, or respond until you can verify the source through an official channel.",
       threats: ["Unable to parse AI analysis"],
@@ -102,6 +122,7 @@ router.post("/scan", async (req, res) => {
     aiVerdict = {
       verdict: "CAUTION",
       confidence: 60,
+      category: DEFAULT_CATEGORY,
       summary: "Unable to fully verify this content right now.",
       advice: "Treat this as suspicious. Avoid clicking links, sharing personal information, or replying until you can verify the source through an official channel.",
       threats: ["AI verification unavailable — manual review recommended"],
@@ -112,6 +133,7 @@ router.post("/scan", async (req, res) => {
     .insert(scansTable)
     .values({
       type,
+      category: aiVerdict.category,
       content,
       verdict: aiVerdict.verdict,
       confidence: aiVerdict.confidence,
@@ -153,6 +175,7 @@ router.delete("/history/:id", async (req, res) => {
 function formatScan(s: typeof scansTable.$inferSelect) {
   return {
     ...s,
+    category: toScamCategory(s.category, DEFAULT_CATEGORY),
     threats: (s.threats as string[]) ?? [],
     createdAt: s.createdAt.toISOString(),
   };

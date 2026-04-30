@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./deliveryType";
 export * from "./getReportsParams";
 export * from "./getScanHistoryParams";
 export * from "./healthStatus";
@@ -13,14 +14,9 @@ export * from "./intelFeed";
 export * from "./intelRising";
 export * from "./report";
 export * from "./reportRequest";
-export * from "./reportRequestType";
-export * from "./reportType";
-export * from "./risingThreat";
-export * from "./risingThreatType";
+export * from "./risingCategory";
+export * from "./scamCategory";
 export * from "./scan";
 export * from "./scanRequest";
-export * from "./scanRequestType";
-export * from "./scanType";
 export * from "./scanVerdict";
-export * from "./trendingType";
-export * from "./trendingTypeType";
+export * from "./trendingCategory";
