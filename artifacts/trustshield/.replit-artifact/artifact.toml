@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "TrustShield AI"
+version = "1.0.0"
+id = "artifacts/trustshield"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22049
+
+[services.development]
+run = "pnpm --filter @workspace/trustshield run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/trustshield", "run", "build" ]
+publicDir = "artifacts/trustshield/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22049"
+BASE_PATH = "/"
