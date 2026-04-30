@@ -1,0 +1,115 @@
+📡 STEP 1 — CREATE THE NEW INTEL TAB
+Add a new file:
+📱 app/(tabs)/intel.tsx
+This is your full intelligence screen.
+🔥 CORE INTEL FEED SCREEN (paste this)
+TypeScript
+import React from "react";
+import { View, Text, ScrollView, RefreshControl } from "react-native";
+import { useGetIntelFeed } from "@/lib/api-client-react";
+import { colors } from "@/constants/colors";
+
+export default function IntelScreen() {
+  const { data, isLoading, refetch } = useGetIntelFeed();
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      refreshControl={
+        <RefreshControl refreshing={isLoading} onRefresh={refetch} />
+      }
+    >
+      {/* Header */}
+      <View style={{ padding: 20 }}>
+        <Text style={{ fontSize: 24, color: colors.text, fontWeight: "700" }}>
+          📡 Intelligence Feed
+        </Text>
+        <Text style={{ color: colors.muted, marginTop: 4 }}>
+          Live scam activity from community reports (last 24h)
+        </Text>
+      </View>
+
+      {/* Trending Section */}
+      <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
+        <Text style={{ color: colors.text, fontSize: 18, fontWeight: "600" }}>
+          🔴 Trending Scams
+        </Text>
+
+        <View style={{ marginTop: 12 }}>
+          {data?.trending?.length ? (
+            data.trending.map((item, index) => (
+              <View
+                key={index}
+                style={{
+                  backgroundColor: colors.card,
+                  padding: 12,
+                  borderRadius: 10,
+                  marginBottom: 10,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Text style={{ color: colors.text }}>
+                  {item.type.replace("_", " ")}
+                </Text>
+
+                <Text style={{ color: colors.accent }}>
+                  {item.count} reports
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text style={{ color: colors.muted }}>
+              No trending data yet
+            </Text>
+          )}
+        </View>
+      </View>
+
+      {/* Insight Card */}
+      <View style={{ paddingHorizontal: 20 }}>
+        <View
+          style={{
+            backgroundColor: colors.card,
+            padding: 16,
+            borderRadius: 12,
+            borderLeftWidth: 3,
+            borderLeftColor: "#ff4d4d",
+          }}
+        >
+          <Text style={{ color: colors.text, fontWeight: "600" }}>
+            🧠 System Insight
+          </Text>
+
+          <Text style={{ color: colors.muted, marginTop: 6 }}>
+            {data?.trending?.length
+              ? `${data.trending[0].type.replace("_", " ")} is the most active scam type in the last 24 hours.`
+              : "Collecting intelligence from reports..."}
+          </Text>
+        </View>
+      </View>
+
+      <View style={{ height: 40 }} />
+    </ScrollView>
+  );
+}
+📱 STEP 2 — ADD TAB TO NAVIGATION
+Now update your tab layout:
+Find:
+app/(tabs)/_layout.tsx
+Add:
+TypeScript
+<Tabs.Screen
+  name="intel"
+  options={{
+    title: "Intel",
+    tabBarLabel: "Intel 📡"
+  }}
+/>
+⚡ STEP 3 — OPTIONAL (SMALL BUT IMPORTANT UX POLISH)
+Add highlight badge logic:
+TypeScript
+const isHot = item.count >= 10;
+Then style:
+🔴 red badge if hot
+🟡 normal if low activity

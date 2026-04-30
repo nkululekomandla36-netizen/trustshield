@@ -20,6 +20,15 @@ function NativeTabLayout() {
         <Icon sf={{ default: "bell", selected: "bell.fill" }} />
         <Label>Alerts</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="intel">
+        <Icon
+          sf={{
+            default: "antenna.radiowaves.left.and.right",
+            selected: "antenna.radiowaves.left.and.right",
+          }}
+        />
+        <Label>Intel</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="learn">
         <Icon sf={{ default: "book", selected: "book.fill" }} />
         <Label>Learn</Label>
@@ -95,6 +104,22 @@ function ClassicTabLayout() {
               <SymbolView name="bell.fill" tintColor={color} size={24} />
             ) : (
               <Feather name="bell" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="intel"
+        options={{
+          title: "Intel",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView
+                name="antenna.radiowaves.left.and.right"
+                tintColor={color}
+                size={24}
+              />
+            ) : (
+              <Feather name="radio" size={22} color={color} />
             ),
         }}
       />
