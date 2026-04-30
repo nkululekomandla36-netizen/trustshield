@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { SecurityScore } from "@/components/security-score";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -93,6 +94,8 @@ export default function ScanPage() {
           Paste any suspicious link or message and let AI check it for phishing, fraud, and scams in seconds.
         </p>
       </div>
+
+      <SecurityScore />
 
       <Card className="border-border bg-card">
         <CardContent className="p-5 sm:p-6 space-y-5">

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, ScanLine, History } from "lucide-react";
+import { Shield, ScanLine, History, Siren, BookOpen } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,6 +10,8 @@ export function Layout({ children }: LayoutProps) {
 
   const navigation = [
     { name: "Scan", href: "/scan", icon: ScanLine },
+    { name: "Alerts", href: "/alerts", icon: Siren },
+    { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "History", href: "/history", icon: History },
   ];
 
@@ -48,7 +50,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20">
         {children}
       </main>
     </div>

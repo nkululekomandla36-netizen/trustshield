@@ -7,6 +7,8 @@ import NotFound from "@/pages/not-found";
 
 import ScanPage from "@/pages/scan";
 import HistoryPage from "@/pages/history";
+import AlertsPage from "@/pages/alerts";
+import LearnPage from "@/pages/learn";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +20,8 @@ function Router() {
           <Redirect to="/scan" />
         </Route>
         <Route path="/scan" component={ScanPage} />
+        <Route path="/alerts" component={AlertsPage} />
+        <Route path="/learn" component={LearnPage} />
         <Route path="/history" component={HistoryPage} />
         <Route component={NotFound} />
       </Switch>

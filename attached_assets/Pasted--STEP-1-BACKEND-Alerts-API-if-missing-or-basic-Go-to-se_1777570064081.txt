@@ -1,0 +1,165 @@
+🚀 STEP 1 — BACKEND: Alerts API (if missing or basic)
+👉 Go to:
+/server/server.js
+✅ Add this (under your existing routes)
+JavaScript
+// ===== SEED ALERTS (run once on startup) =====
+async function seedAlerts() {
+  const count = await prisma.alert.count();
+  if (count > 0) return;
+
+  await prisma.alert.createMany({
+    data: [
+      {
+        type: "PHISHING",
+        title: "FNB Fake Login Alert",
+        description: "Fake FNB links asking users to verify accounts.",
+        risk: "HIGH",
+      },
+      {
+        type: "SCAM",
+        title: "MTN WhatsApp Giveaway",
+        description: "Messages claiming you won money, asking for banking details.",
+        risk: "HIGH",
+      },
+      {
+        type: "FRAUD",
+        title: "SARS Refund Scam",
+        description: "Emails requesting OTP to release tax refunds.",
+        risk: "HIGH",
+      },
+      {
+        type: "JOB",
+        title: "Work From Home Scam",
+        description: "Fake jobs asking for upfront registration fees.",
+        risk: "MEDIUM",
+      },
+    ],
+  });
+}
+
+// call it when server starts
+seedAlerts();
+🚀 STEP 2 — FRONTEND: Alerts Page
+👉 Create new file:
+/client/src/pages/Alerts.jsx
+JSX
+import { useEffect, useState } from "react";
+
+export default function Alerts() {
+  const [alerts, setAlerts] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/alerts")
+      .then(res => res.json())
+      .then(setAlerts);
+  }, []);
+
+  return (
+    <div style={{ padding: 16 }}>
+      <h2>🚨 Scam Alerts</h2>
+      <p style={{ opacity: 0.7 }}>
+        Latest scams targeting users right now.
+      </p>
+
+      {alerts.map(a => (
+        <div key={a.id} style={{
+          border: "1px solid #333",
+          padding: 12,
+          borderRadius: 10,
+          marginTop: 10
+        }}>
+          <strong>{a.title}</strong>
+          <div style={{ fontSize: 12, opacity: 0.6 }}>
+            {a.type} • {a.risk}
+          </div>
+          <p>{a.description}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+🚀 STEP 3 — FRONTEND: Learn Page
+👉 Create:
+/client/src/pages/Learn.jsx
+JSX
+export default function Learn() {
+  const articles = [
+    {
+      title: "Never Share Your OTP",
+      desc: "Banks will NEVER ask for your OTP. Anyone asking is a scammer."
+    },
+    {
+      title: "Check Links Carefully",
+      desc: "Fake links look real: g00gle.com, paypa1.com, etc."
+    },
+    {
+      title: "Too Good = Scam",
+      desc: "Winning money without entering anything is always fake."
+    },
+    {
+      title: "Call Official Numbers",
+      desc: "If unsure, contact the company directly."
+    }
+  ];
+
+  return (
+    <div style={{ padding: 16 }}>
+      <h2>📚 Learn Protection</h2>
+      {articles.map((a, i) => (
+        <div key={i} style={{
+          border: "1px solid #333",
+          padding: 12,
+          borderRadius: 10,
+          marginTop: 10
+        }}>
+          <strong>{a.title}</strong>
+          <p>{a.desc}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+🚀 STEP 4 — SECURITY SCORE (REAL)
+👉 Update your Home page or Dashboard
+Add this function:
+JavaScript
+function calculateScore(scans) {
+  let score = 50;
+
+  scans.forEach(s => {
+    if (s.verdict === "HIGH RISK") score -= 15;
+    else if (s.verdict === "CAUTION") score -= 5;
+    else if (s.verdict === "SAFE") score += 2;
+  });
+
+  return Math.max(0, Math.min(100, score));
+}
+👉 Then fetch history:
+JavaScript
+const [score, setScore] = useState(50);
+
+useEffect(() => {
+  fetch("/api/history")
+    .then(res => res.json())
+    .then(data => {
+      setScore(calculateScore(data));
+    });
+}, []);
+👉 Display it:
+JSX
+<h2>🛡 Security Score: {score}/100</h2>
+🚀 STEP 5 — ADD NAVIGATION (IMPORTANT)
+👉 Update your App.jsx or router
+Add:
+JSX
+import Alerts from "./pages/Alerts";
+import Learn from "./pages/Learn";
+👉 Add routes:
+JSX
+<Route path="/alerts" element={<Alerts />} />
+<Route path="/learn" element={<Learn />} />
+👉 Add buttons/menu:
+JSX
+<button onClick={() => navigate("/alerts")}>🚨 Alerts</button>
+<button onClick={() => navigate("/learn")}>📚 Learn</button>
