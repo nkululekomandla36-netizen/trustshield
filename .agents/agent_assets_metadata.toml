@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "dVTeRLGJsSU-5ORqtk-OV"
+uri = "file://artifacts/trustshield-mobile/assets/images/icon.png"
+type = "image"
+title = "trustshield app icon"

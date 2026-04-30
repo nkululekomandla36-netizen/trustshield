@@ -9,7 +9,8 @@ TrustShield — a personal scam scanner for everyday users. Paste any suspicious
 - **Monorepo**: pnpm workspaces
 - **Node.js**: 24
 - **TypeScript**: 5.9
-- **Frontend**: React + Vite (artifacts/trustshield) at `/`
+- **Web frontend**: React + Vite (artifacts/trustshield) at `/`
+- **Mobile app**: Expo (artifacts/trustshield-mobile) at `/mobile/` — iOS / Android via Expo Go, web preview included. Built with NativeTabs (liquid glass on iOS 26) and 4 tabs: Scan, Alerts, Learn, History. Consumes the same `/api` endpoints via the generated `@workspace/api-client-react` hooks (`setBaseUrl` configured from `EXPO_PUBLIC_DOMAIN`).
 - **API**: Express 5 (artifacts/api-server) at `/api`
 - **Database**: PostgreSQL + Drizzle ORM
 - **AI**: Anthropic Claude Sonnet 4.6 via Replit AI Integrations (no API key required)
