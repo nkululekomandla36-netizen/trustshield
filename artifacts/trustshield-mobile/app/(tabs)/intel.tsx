@@ -12,6 +12,7 @@ import {
   useGetIntelFeed,
   useGetIntelRising,
 } from "@workspace/api-client-react";
+import { buildUnifiedIntel } from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
 
@@ -23,28 +24,15 @@ function formatType(type: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function generateInsight(top: { type: string; count: number } | undefined): string {
-  if (!top) return "Collecting intelligence…";
-
-  const label = formatType(top.type);
-
-  if (top.count > 10) {
-    return `${label} is experiencing a MAJOR spike in reports — avoid interactions.`;
-  }
-
-  return `${label} is currently the most active scam pattern.`;
-}
-
 export default function IntelScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { data, isFetching, refetch } = useGetIntelFeed();
-  const { data: risingData, refetch: refetchRising } = useGetIntelRising();
+  const { data: feed, isFetching, refetch } = useGetIntelFeed();
+  const { data: rising, refetch: refetchRising } = useGetIntelRising();
 
-  const trending = data?.trending ?? [];
-  const rising = risingData?.rising ?? [];
-  const top = trending[0];
-  const updatedAt = data?.updatedAt ? new Date(data.updatedAt) : null;
+  const intel = buildUnifiedIntel(feed?.trending, rising?.rising);
+  const { trending, rising: risingItems, topTrend, insight, urgency } = intel;
+  const updatedAt = feed?.updatedAt ? new Date(feed.updatedAt) : null;
 
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
 
@@ -238,11 +226,11 @@ export default function IntelScreen() {
         )}
       </View>
 
-      {rising.length > 0 && (
+      {risingItems.length > 0 && (
         <>
           <SectionHeader label="Rising threats" />
           <View style={{ gap: 10, marginBottom: 24 }}>
-            {rising.map((item) => {
+            {risingItems.map((item) => {
               const up = item.change > 0;
               const flat = item.change === 0;
               const accent = flat
@@ -344,7 +332,14 @@ export default function IntelScreen() {
           borderColor: c.border,
           borderWidth: 1,
           borderLeftWidth: 3,
-          borderLeftColor: top && top.count >= HOT_THRESHOLD ? c.danger : c.caution,
+          borderLeftColor:
+            urgency === "CRITICAL"
+              ? c.danger
+              : urgency === "WARNING"
+                ? c.caution
+                : topTrend
+                  ? c.caution
+                  : c.border,
           borderRadius: 14,
           padding: 16,
         }}
@@ -376,7 +371,7 @@ export default function IntelScreen() {
             lineHeight: 19,
           }}
         >
-          {generateInsight(top)}
+          {insight}
         </Text>
       </View>
     </ScrollView>
