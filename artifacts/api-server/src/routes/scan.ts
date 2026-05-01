@@ -12,6 +12,7 @@ import {
   SCAM_CATEGORIES,
   DEFAULT_CATEGORY,
 } from "@workspace/intelligence";
+import { getIntelSummary } from "../lib/intel";
 
 const router = Router();
 
@@ -110,6 +111,37 @@ router.post("/scan", async (req, res) => {
 
   const delivery = toDeliveryType(body.data.delivery);
   const { content } = body.data;
+
+  // Step 1 — safely match scan content against trending/rising intel patterns.
+  // The matcher is deliberately defensive: tolerates missing patterns, missing
+  // fields, and any pattern shape (current intel exposes { category, count };
+  // future steps may add `keyword` / `type`). When patterns lack a matchable
+  // field the result is simply `false` — never a crash.
+  const intel = await getIntelSummary();
+  const text = content.toLowerCase();
+
+  const matchesPattern = (patterns: ReadonlyArray<unknown> = []) =>
+    patterns.some((p) => {
+      if (!p || typeof p !== "object") return false;
+      const obj = p as { keyword?: unknown; type?: unknown };
+      const candidate = obj.keyword || obj.type || "";
+      const value =
+        typeof candidate === "string" ? candidate.toLowerCase().trim() : "";
+      if (!value) return false;
+      return text.includes(value);
+    });
+
+  const isTrending = matchesPattern(intel.trending);
+  const isRising = matchesPattern(intel.rising);
+  req.log.info(
+    {
+      isTrending,
+      isRising,
+      trendingCount: intel.trending.length,
+      risingCount: intel.rising.length,
+    },
+    "intel match for scan",
+  );
 
   let aiVerdict: AIVerdict;
   try {
