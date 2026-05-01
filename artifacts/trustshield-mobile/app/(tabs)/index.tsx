@@ -753,6 +753,38 @@ export default function ScanScreen() {
             </View>
           )}
 
+          {/* Intelligence — live signal: HIGH (trending) / MEDIUM (rising) */}
+          {result.intelligence?.message && (
+            <View
+              style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 10,
+                backgroundColor:
+                  result.intelligence.level === "HIGH"
+                    ? "#ff174422"
+                    : "#ffaa0022",
+                borderWidth: 1,
+                borderColor:
+                  result.intelligence.level === "HIGH"
+                    ? "#ff1744"
+                    : "#ffaa00",
+              }}
+              testID="banner-intelligence"
+            >
+              <Text
+                style={{
+                  color: c.foreground,
+                  fontFamily: "Inter_600SemiBold",
+                  fontSize: 13,
+                  lineHeight: 19,
+                }}
+              >
+                {result.intelligence.message}
+              </Text>
+            </View>
+          )}
+
           {/* Advice */}
           <View
             style={{

@@ -5,6 +5,7 @@ import {
   useCreateReport,
   getGetScanHistoryQueryKey,
   getGetReportsQueryKey,
+  type Intelligence,
 } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -251,7 +252,7 @@ function VerdictResult({
   onReport,
   onShareFamily,
 }: {
-  scan: { id: number; delivery: DeliveryType; content: string; verdict: string; confidence: number; summary: string; advice: string; threats: string[] };
+  scan: { id: number; delivery: DeliveryType; content: string; verdict: string; confidence: number; summary: string; advice: string; threats: string[]; intelligence?: Intelligence };
   onReport: () => void;
   onShareFamily: () => void;
 }) {
@@ -341,6 +342,19 @@ function VerdictResult({
                 </Badge>
               ))}
             </div>
+          </div>
+        )}
+
+        {scan.intelligence?.message && (
+          <div
+            className={`p-3 rounded-lg border font-semibold ${
+              scan.intelligence.level === "HIGH"
+                ? "bg-red-500/10 border-red-500 text-red-100"
+                : "bg-amber-500/10 border-amber-500 text-amber-100"
+            }`}
+            data-testid="banner-intelligence"
+          >
+            {scan.intelligence.message}
           </div>
         )}
 
