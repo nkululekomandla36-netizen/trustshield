@@ -54,6 +54,64 @@ export const DELIVERY_LABEL: Record<DeliveryType, string> = {
   MESSAGE: "Message",
 };
 
+/**
+ * Lowercased high-signal phrases used by the intel matcher to decide
+ * whether a scan's content fits a trending/rising scam category.
+ *
+ * Discipline: every entry must be a phrase rare enough in benign messages
+ * that a single match is meaningful. AVOID single words ("urgent",
+ * "verify"), common verbs ("send money"), or legitimate UX phrases
+ * ("verification code", "reset your password" — both appear in real
+ * login emails). Matching is word-boundary based (see scan.ts), so
+ * substrings inside larger words won't match, but cross-word phrases
+ * will. Keep this list curated, not exhaustive.
+ */
+export const CATEGORY_KEYWORDS: Record<ScamCategory, readonly string[]> = {
+  PHISHING: [
+    "verify your account immediately",
+    "your account has been suspended",
+    "click here to confirm your identity",
+    "unusual sign-in attempt detected",
+    "confirm your account or it will be",
+  ],
+  FRAUD: [
+    "wire transfer to this account",
+    "purchase gift cards and send",
+    "claim your prize now",
+    "you have won a",
+    "process your tax refund",
+  ],
+  IMPERSONATION: [
+    "this is the irs",
+    "this is your bank calling",
+    "from amazon support team",
+    "from apple support team",
+    "from microsoft support team",
+  ],
+  JOB_SCAM: [
+    "earn $500 a day from home",
+    "no experience required apply now",
+    "guaranteed income working from home",
+    "pay a registration fee to start",
+    "training fee required",
+  ],
+  OTP_SCAM: [
+    "do not share this code with anyone",
+    "share the code i just sent",
+    "tell me the verification code",
+    "what is the otp you received",
+  ],
+  GENERIC_THREAT: [
+    "urgent action required within 24 hours",
+    "final warning before legal action",
+    "immediate response required to avoid",
+  ],
+};
+
+export function keywordsFor(category: ScamCategory): readonly string[] {
+  return CATEGORY_KEYWORDS[category] ?? [];
+}
+
 export function isScamCategory(value: unknown): value is ScamCategory {
   return (
     typeof value === "string" &&

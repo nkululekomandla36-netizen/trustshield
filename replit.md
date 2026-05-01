@@ -82,12 +82,14 @@ Canonical scan/report response shape:
 ```
 
 **Intelligence pipeline** (computed inside `POST /api/scan` before AI call):
-- `getIntelSummary()` in `artifacts/api-server/src/lib/intel.ts` returns `{ updatedAt, trending, rising }` derived from reports in the last 48h. Shared by `/intel/feed` and `/intel/rising` routes.
-- A defensive `matchesPattern()` checks scan content (lowercased) against each pattern's `keyword || type` field. Currently a no-op because patterns expose `{ category, count }`; will activate when patterns gain `keyword`/`type` enrichment.
+- `getIntelSummary()` in `artifacts/api-server/src/lib/intel.ts` returns `{ updatedAt, trending, rising }` derived from reports in the last 48h. Each pattern carries `keywords: readonly string[]` populated by `keywordsFor(category)` from the canonical `CATEGORY_KEYWORDS` map in `lib/intelligence/src/taxonomy.ts`. Shared by `/intel/feed` and `/intel/rising` routes (also documented in OpenAPI as `TrendingCategory.keywords` / `RisingCategory.keywords`).
+- A defensive `matchesPattern()` in `routes/scan.ts` checks scan content against each pattern's `keywords` array — falls back to legacy `keyword`/`type` strings for forward compat. **Word-boundary matching**: both content and candidate phrases are lowercased and have non-word runs collapsed to single spaces, then the candidate is checked as `" {phrase} "` to require word edges. This defeats false positives like `"preverify accountant"` matching `"verify your account"`. Live: a scan whose content contains any high-signal pattern phrase (e.g. `"verify your account immediately"` for trending PHISHING) sets `isTrending=true` → `level: "HIGH"` → red banner. Tolerant of any pattern shape; never crashes.
+- UI banner: `data-testid="banner-intelligence"` on web (`role="status"` + `aria-live="polite"` for non-disruptive announcement — note `role="alert"` would conflict with polite by implying assertive) and `testID="banner-intelligence"` on mobile (`accessible` + `accessibilityLabel` synthesizing level + message + `accessibilityLiveRegion="polite"`). Inserted between threats and advice in `VerdictResult` (web) and the scan result block (mobile). HIGH = red `#ff1744`, MEDIUM = amber `#ffaa00`. Web uses Tailwind `red-500/10` / `amber-500/10` palette equivalents.
 
 Helpers in `@workspace/intelligence`:
 - **Strict (exact match)** — `isScamCategory`, `toScamCategory`, `isDeliveryType`, `toDeliveryType`. Use for already-trusted canonical values.
 - **Fuzzy (substring match)** — `normalizeCategory`, `normalizeDelivery`. Use for UNTRUSTED inputs (AI responses, legacy DB rows, report bodies). API server uses these in `parseVerdict` (AI), `formatScan`/`formatReport` (read), and the report POST handler.
+- **Keyword taxonomy** — `CATEGORY_KEYWORDS` (per-category lowercased substring markers) and `keywordsFor(category)` helper. Single source of truth for the intel matcher; tweak keywords here to adjust matching without touching server code.
 - **Display** — `CATEGORY_LABEL`, `CATEGORY_DESCRIPTION`, `DELIVERY_LABEL`.
 
 ## Key Commands

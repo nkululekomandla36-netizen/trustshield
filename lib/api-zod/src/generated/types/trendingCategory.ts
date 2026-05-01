@@ -11,4 +11,6 @@ export interface TrendingCategory {
   category: ScamCategory;
   /** @minimum 0 */
   count: number;
+  /** Lowercased substring markers used by the scan matcher to detect this category in scan content. */
+  keywords: string[];
 }

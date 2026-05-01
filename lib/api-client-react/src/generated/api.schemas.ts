@@ -120,6 +120,8 @@ export interface TrendingCategory {
   category: ScamCategory;
   /** @minimum 0 */
   count: number;
+  /** Lowercased substring markers used by the scan matcher to detect this category in scan content. */
+  keywords: string[];
 }
 
 export interface IntelFeed {
@@ -135,6 +137,8 @@ export interface RisingCategory {
   previous: number;
   /** Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative. */
   change: number;
+  /** Lowercased substring markers used by the scan matcher to detect this category in scan content. */
+  keywords: string[];
 }
 
 export interface IntelRising {

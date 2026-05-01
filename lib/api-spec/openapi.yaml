@@ -313,9 +313,15 @@ components:
         count:
           type: integer
           minimum: 0
+        keywords:
+          type: array
+          items:
+            type: string
+          description: Lowercased substring markers used by the scan matcher to detect this category in scan content.
       required:
         - category
         - count
+        - keywords
 
     IntelFeed:
       type: object
@@ -345,11 +351,17 @@ components:
         change:
           type: integer
           description: Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative.
+        keywords:
+          type: array
+          items:
+            type: string
+          description: Lowercased substring markers used by the scan matcher to detect this category in scan content.
       required:
         - category
         - current
         - previous
         - change
+        - keywords
 
     IntelRising:
       type: object

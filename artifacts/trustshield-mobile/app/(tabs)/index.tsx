@@ -771,6 +771,12 @@ export default function ScanScreen() {
                     : "#ffaa00",
               }}
               testID="banner-intelligence"
+              accessible
+              accessibilityLabel={`Intelligence ${result.intelligence.level}: ${result.intelligence.message
+                .replace(/\p{Extended_Pictographic}/gu, "")
+                .replace(/\s+/g, " ")
+                .trim()}`}
+              accessibilityLiveRegion="polite"
             >
               <Text
                 style={{

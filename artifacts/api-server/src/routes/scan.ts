@@ -112,23 +112,46 @@ router.post("/scan", async (req, res) => {
   const delivery = toDeliveryType(body.data.delivery);
   const { content } = body.data;
 
-  // Step 1 — safely match scan content against trending/rising intel patterns.
+  // Match scan content against trending/rising intel patterns.
   // The matcher is deliberately defensive: tolerates missing patterns, missing
-  // fields, and any pattern shape (current intel exposes { category, count };
-  // future steps may add `keyword` / `type`). When patterns lack a matchable
-  // field the result is simply `false` — never a crash.
+  // fields, and any pattern shape. Reads `keywords` (string[]) primarily —
+  // populated by lib/intel.ts via the canonical CATEGORY_KEYWORDS taxonomy.
+  // Falls back to legacy `keyword` / `type` strings for forward compat with
+  // any future pattern shapes. When nothing matches, result is `false` —
+  // never a crash.
+  //
+  // Matching is WORD-BOUNDARY aware (not raw substring): the phrase
+  // "verify your account" matches "Please verify your account today" but
+  // NOT "preverify your accountant" — protecting against bleed-through
+  // false positives from substring matches inside larger words.
   const intel = await getIntelSummary();
-  const text = content.toLowerCase();
+  // Pad with whitespace + collapse non-word runs to single spaces so that
+  // word-boundary checks work uniformly at start/end of the content.
+  const text = ` ${content.toLowerCase().replace(/[^a-z0-9$]+/g, " ").trim()} `;
+
+  const phraseMatches = (phrase: string): boolean => {
+    const v = phrase.toLowerCase().replace(/[^a-z0-9$]+/g, " ").trim();
+    if (v.length === 0) return false;
+    return text.includes(` ${v} `);
+  };
 
   const matchesPattern = (patterns: ReadonlyArray<unknown> = []) =>
     patterns.some((p) => {
       if (!p || typeof p !== "object") return false;
-      const obj = p as { keyword?: unknown; type?: unknown };
-      const candidate = obj.keyword || obj.type || "";
-      const value =
-        typeof candidate === "string" ? candidate.toLowerCase().trim() : "";
-      if (!value) return false;
-      return text.includes(value);
+      const obj = p as {
+        keywords?: unknown;
+        keyword?: unknown;
+        type?: unknown;
+      };
+      const candidates: string[] = [];
+      if (Array.isArray(obj.keywords)) {
+        for (const k of obj.keywords) {
+          if (typeof k === "string") candidates.push(k);
+        }
+      }
+      if (typeof obj.keyword === "string") candidates.push(obj.keyword);
+      if (typeof obj.type === "string") candidates.push(obj.type);
+      return candidates.some(phraseMatches);
     });
 
   const isTrending = matchesPattern(intel.trending);

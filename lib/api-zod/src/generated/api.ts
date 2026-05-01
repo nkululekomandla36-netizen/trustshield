@@ -237,6 +237,11 @@ export const GetIntelFeedResponse = zod.object({
           "What KIND of scam this is. Independent of delivery channel.",
         ),
       count: zod.number().min(getIntelFeedResponseTrendingItemCountMin),
+      keywords: zod
+        .array(zod.string())
+        .describe(
+          "Lowercased substring markers used by the scan matcher to detect this category in scan content.",
+        ),
     }),
   ),
 });
@@ -270,6 +275,11 @@ export const GetIntelRisingResponse = zod.object({
         .number()
         .describe(
           "Percentage change vs the previous 24h window. 100 when previous was 0 and current > 0; can be negative.",
+        ),
+      keywords: zod
+        .array(zod.string())
+        .describe(
+          "Lowercased substring markers used by the scan matcher to detect this category in scan content.",
         ),
     }),
   ),

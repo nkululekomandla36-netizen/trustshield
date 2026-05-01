@@ -1,11 +1,16 @@
 import { db, reportsTable } from "@workspace/db";
 import { and, gte, lt, sql } from "drizzle-orm";
-import { toScamCategory, type ScamCategory } from "@workspace/intelligence";
+import {
+  keywordsFor,
+  toScamCategory,
+  type ScamCategory,
+} from "@workspace/intelligence";
 import { logger } from "./logger";
 
 export interface TrendingPattern {
   category: ScamCategory;
   count: number;
+  keywords: readonly string[];
 }
 
 export interface RisingPattern {
@@ -13,6 +18,7 @@ export interface RisingPattern {
   current: number;
   previous: number;
   change: number;
+  keywords: readonly string[];
 }
 
 export interface IntelSummary {
@@ -51,10 +57,14 @@ export async function getIntelSummary(): Promise<IntelSummary> {
       previousRows.map((p) => [p.category, p.count]),
     );
 
-    const trending: TrendingPattern[] = currentRows.slice(0, 5).map((r) => ({
-      category: toScamCategory(r.category),
-      count: r.count,
-    }));
+    const trending: TrendingPattern[] = currentRows.slice(0, 5).map((r) => {
+      const category = toScamCategory(r.category);
+      return {
+        category,
+        count: r.count,
+        keywords: keywordsFor(category),
+      };
+    });
 
     const rising: RisingPattern[] = currentRows
       .map((c) => {
@@ -65,11 +75,13 @@ export async function getIntelSummary(): Promise<IntelSummary> {
               ? 100
               : 0
             : Math.round(((c.count - prev) / prev) * 100);
+        const category = toScamCategory(c.category);
         return {
-          category: toScamCategory(c.category),
+          category,
           current: c.count,
           previous: prev,
           change,
+          keywords: keywordsFor(category),
         };
       })
       .sort((a, b) => b.change - a.change)
