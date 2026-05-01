@@ -180,7 +180,21 @@ router.post("/scan", async (req, res) => {
     })
     .returning();
 
-  return res.json(formatScan(saved));
+  const intelligence = {
+    isTrending,
+    isRising,
+    level: isTrending ? "HIGH" : isRising ? "MEDIUM" : "LOW",
+    message: isTrending
+      ? "🚨 This scam pattern is currently trending"
+      : isRising
+        ? "⚠ This scam pattern is increasing recently"
+        : null,
+  } as const;
+
+  return res.json({
+    ...formatScan(saved),
+    intelligence,
+  });
 });
 
 router.get("/history", async (req, res) => {

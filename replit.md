@@ -55,6 +55,7 @@ These are **independent dimensions** — a phishing attack can arrive as a link 
 
 Canonical scan/report response shape:
 ```ts
+// GET /history (Scan)
 {
   id: number,
   delivery: "LINK" | "MESSAGE",
@@ -66,7 +67,23 @@ Canonical scan/report response shape:
   threats: string[],
   createdAt: ISO8601 string
 }
+
+// POST /scan (ScanResponse = Scan + intelligence)
+// `intelligence` is a scan-time signal — NOT persisted, NOT returned by /history.
+{
+  ...Scan,
+  intelligence: {
+    isTrending: boolean,                     // matched a currently trending pattern
+    isRising:   boolean,                     // matched a pattern with rising volume
+    level: "HIGH" | "MEDIUM" | "LOW",        // HIGH if trending, MEDIUM if rising, LOW otherwise
+    message: string | null                   // human-readable signal; null when LOW
+  }
+}
 ```
+
+**Intelligence pipeline** (computed inside `POST /api/scan` before AI call):
+- `getIntelSummary()` in `artifacts/api-server/src/lib/intel.ts` returns `{ updatedAt, trending, rising }` derived from reports in the last 48h. Shared by `/intel/feed` and `/intel/rising` routes.
+- A defensive `matchesPattern()` checks scan content (lowercased) against each pattern's `keyword || type` field. Currently a no-op because patterns expose `{ category, count }`; will activate when patterns gain `keyword`/`type` enrichment.
 
 Helpers in `@workspace/intelligence`:
 - **Strict (exact match)** — `isScamCategory`, `toScamCategory`, `isDeliveryType`, `toDeliveryType`. Use for already-trusted canonical values.

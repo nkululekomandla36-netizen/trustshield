@@ -26,6 +26,7 @@ import type {
   ReportRequest,
   Scan,
   ScanRequest,
+  ScanResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -123,8 +124,8 @@ export const getCreateScanUrl = () => {
 export const createScan = async (
   scanRequest: ScanRequest,
   options?: RequestInit,
-): Promise<Scan> => {
-  return customFetch<Scan>(getCreateScanUrl(), {
+): Promise<ScanResponse> => {
+  return customFetch<ScanResponse>(getCreateScanUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },

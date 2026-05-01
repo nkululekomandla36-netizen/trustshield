@@ -29,37 +29,65 @@ export const CreateScanBody = zod.object({
   content: zod.string().min(1).max(createScanBodyContentMax),
 });
 
-export const createScanResponseConfidenceMin = 0;
-export const createScanResponseConfidenceMax = 100;
+export const createScanResponseOneConfidenceMin = 0;
+export const createScanResponseOneConfidenceMax = 100;
 
-export const CreateScanResponse = zod.object({
-  id: zod.number(),
-  delivery: zod
-    .enum(["LINK", "MESSAGE"])
-    .describe(
-      "How the scam content was delivered (delivery channel, not what kind of scam it is)",
-    ),
-  category: zod
-    .enum([
-      "PHISHING",
-      "FRAUD",
-      "IMPERSONATION",
-      "JOB_SCAM",
-      "OTP_SCAM",
-      "GENERIC_THREAT",
-    ])
-    .describe("What KIND of scam this is. Independent of delivery channel."),
-  content: zod.string(),
-  verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
-  confidence: zod
-    .number()
-    .min(createScanResponseConfidenceMin)
-    .max(createScanResponseConfidenceMax),
-  summary: zod.string(),
-  advice: zod.string(),
-  threats: zod.array(zod.string()),
-  createdAt: zod.coerce.date(),
-});
+export const CreateScanResponse = zod
+  .object({
+    id: zod.number(),
+    delivery: zod
+      .enum(["LINK", "MESSAGE"])
+      .describe(
+        "How the scam content was delivered (delivery channel, not what kind of scam it is)",
+      ),
+    category: zod
+      .enum([
+        "PHISHING",
+        "FRAUD",
+        "IMPERSONATION",
+        "JOB_SCAM",
+        "OTP_SCAM",
+        "GENERIC_THREAT",
+      ])
+      .describe("What KIND of scam this is. Independent of delivery channel."),
+    content: zod.string(),
+    verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
+    confidence: zod
+      .number()
+      .min(createScanResponseOneConfidenceMin)
+      .max(createScanResponseOneConfidenceMax),
+    summary: zod.string(),
+    advice: zod.string(),
+    threats: zod.array(zod.string()),
+    createdAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      intelligence: zod
+        .object({
+          isTrending: zod
+            .boolean()
+            .describe(
+              "Scan content matches a currently trending scam pattern.",
+            ),
+          isRising: zod
+            .boolean()
+            .describe(
+              "Scan content matches a scam pattern with rising volume.",
+            ),
+          level: zod
+            .enum(["HIGH", "MEDIUM", "LOW"])
+            .describe("HIGH if trending, MEDIUM if rising, LOW otherwise."),
+          message: zod
+            .string()
+            .nullable()
+            .describe("Human-readable signal — null when level is LOW."),
+        })
+        .describe(
+          "Real-time threat intelligence signal computed at scan time, derived from trending and rising scam-report patterns over the last 48h.\n",
+        ),
+    }),
+  );
 
 /**
  * @summary Get recent scan history

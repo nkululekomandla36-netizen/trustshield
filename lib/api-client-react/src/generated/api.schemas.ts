@@ -67,6 +67,37 @@ export interface Scan {
   createdAt: string;
 }
 
+/**
+ * HIGH if trending, MEDIUM if rising, LOW otherwise.
+ */
+export type IntelligenceLevel =
+  (typeof IntelligenceLevel)[keyof typeof IntelligenceLevel];
+
+export const IntelligenceLevel = {
+  HIGH: "HIGH",
+  MEDIUM: "MEDIUM",
+  LOW: "LOW",
+} as const;
+
+/**
+ * Real-time threat intelligence signal computed at scan time, derived from trending and rising scam-report patterns over the last 48h.
+
+ */
+export interface Intelligence {
+  /** Scan content matches a currently trending scam pattern. */
+  isTrending: boolean;
+  /** Scan content matches a scam pattern with rising volume. */
+  isRising: boolean;
+  /** HIGH if trending, MEDIUM if rising, LOW otherwise. */
+  level: IntelligenceLevel;
+  /** Human-readable signal — null when level is LOW. */
+  message: string | null;
+}
+
+export type ScanResponse = Scan & {
+  intelligence: Intelligence;
+};
+
 export interface ReportRequest {
   delivery: DeliveryType;
   category?: ScamCategory;

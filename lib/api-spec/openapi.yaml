@@ -50,7 +50,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Scan"
+                $ref: "#/components/schemas/ScanResponse"
 
   /history:
     get:
@@ -232,6 +232,42 @@ components:
         - advice
         - threats
         - createdAt
+
+    Intelligence:
+      type: object
+      description: >
+        Real-time threat intelligence signal computed at scan time, derived
+        from trending and rising scam-report patterns over the last 48h.
+      properties:
+        isTrending:
+          type: boolean
+          description: Scan content matches a currently trending scam pattern.
+        isRising:
+          type: boolean
+          description: Scan content matches a scam pattern with rising volume.
+        level:
+          type: string
+          enum: [HIGH, MEDIUM, LOW]
+          description: HIGH if trending, MEDIUM if rising, LOW otherwise.
+        message:
+          type: string
+          nullable: true
+          description: Human-readable signal — null when level is LOW.
+      required:
+        - isTrending
+        - isRising
+        - level
+        - message
+
+    ScanResponse:
+      allOf:
+        - $ref: "#/components/schemas/Scan"
+        - type: object
+          properties:
+            intelligence:
+              $ref: "#/components/schemas/Intelligence"
+          required:
+            - intelligence
 
     ReportRequest:
       type: object
