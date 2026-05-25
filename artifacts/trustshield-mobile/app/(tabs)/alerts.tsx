@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   View,
@@ -12,6 +13,7 @@ import { useGetReports, useGetIntelFeed } from "@workspace/api-client-react";
 import {
   buildUnifiedIntel,
   CATEGORY_LABEL,
+  SCAM_CATEGORIES,
   type ScamCategory,
 } from "@workspace/intelligence";
 
@@ -19,6 +21,7 @@ import { useColors } from "@/hooks/useColors";
 import { timeAgo } from "@/lib/scam-detect";
 
 type Risk = "HIGH" | "MEDIUM";
+type CategoryFilter = "ALL" | ScamCategory;
 
 interface CuratedAlert {
   category: ScamCategory;
@@ -56,6 +59,55 @@ const CURATED_ALERTS: CuratedAlert[] = [
       "Fake job offers asking for an upfront registration or training fee before you can start.",
     risk: "MEDIUM",
   },
+  {
+    category: "FAKE_SUPPORT",
+    title: "Fake Microsoft Support Call",
+    description:
+      "Callers posing as Microsoft, Apple or your bank claiming your device is hacked and asking for remote access.",
+    risk: "HIGH",
+  },
+  {
+    category: "CRYPTO_SCAM",
+    title: "Guaranteed Crypto Returns",
+    description:
+      "WhatsApp groups promising 200% returns on Bitcoin investments through a 'trader' or signal group.",
+    risk: "HIGH",
+  },
+  {
+    category: "ROMANCE_SCAM",
+    title: "Online Dating Money Request",
+    description:
+      "A long-distance partner you've never met asks for money for an emergency, flight, or customs fees.",
+    risk: "HIGH",
+  },
+  {
+    category: "GIVEAWAY_SCAM",
+    title: "Verified Tweet Giveaway",
+    description:
+      "Posts claiming Elon Musk or a celebrity is doubling crypto sent to a wallet for a giveaway.",
+    risk: "MEDIUM",
+  },
+  {
+    category: "AI_IMPERSONATION",
+    title: "AI Voice Clone — Family Emergency",
+    description:
+      "A call using a cloned voice of your child or parent claiming to be in an accident and needing urgent funds.",
+    risk: "HIGH",
+  },
+  {
+    category: "BUSINESS_PARTNERSHIP",
+    title: "Fake Influencer Brand Deal",
+    description:
+      "Brands or 'managers' offering paid partnerships that require you to pay shipping or buy product first.",
+    risk: "MEDIUM",
+  },
+  {
+    category: "IMPERSONATION",
+    title: "WhatsApp 'Mom, new number'",
+    description:
+      "Texts pretending to be a family member from a new phone asking you to transfer money urgently.",
+    risk: "HIGH",
+  },
 ];
 
 export default function AlertsScreen() {
@@ -64,9 +116,24 @@ export default function AlertsScreen() {
   const { data: reports = [], isLoading } = useGetReports();
   const { data: feed } = useGetIntelFeed();
   const intel = buildUnifiedIntel(feed?.trending);
+  const [filter, setFilter] = useState<CategoryFilter>("ALL");
 
   const isTrending = (category: ScamCategory) =>
     intel.trending.some((t) => t.category === category);
+
+  const presentCategories = useMemo<ScamCategory[]>(() => {
+    const seen = new Set<string>();
+    for (const a of CURATED_ALERTS) seen.add(a.category);
+    for (const r of reports) if (r.category) seen.add(r.category);
+    return SCAM_CATEGORIES.filter((cat) => seen.has(cat));
+  }, [reports]);
+
+  const filteredAlerts =
+    filter === "ALL"
+      ? CURATED_ALERTS
+      : CURATED_ALERTS.filter((a) => a.category === filter);
+  const filteredReports =
+    filter === "ALL" ? reports : reports.filter((r) => r.category === filter);
 
   const webBottomPad = Platform.OS === "web" ? 84 : 90;
 
@@ -200,9 +267,78 @@ export default function AlertsScreen() {
         </View>
       )}
 
+      {presentCategories.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+          style={{ marginBottom: 18, marginHorizontal: -18, paddingHorizontal: 18 }}
+          testID="filter-categories"
+        >
+          {(["ALL", ...presentCategories] as CategoryFilter[]).map((cat) => {
+            const active = filter === cat;
+            const label = cat === "ALL" ? "All" : CATEGORY_LABEL[cat];
+            return (
+              <Pressable
+                key={cat}
+                onPress={() => setFilter(cat)}
+                testID={`filter-chip-${cat}`}
+                style={({ pressed }) => [
+                  {
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: active ? c.primary : c.border,
+                    backgroundColor: active ? c.primary : c.card,
+                    opacity: pressed ? 0.7 : 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: active ? c.primaryForeground : c.foreground,
+                    fontFamily: "Inter_500Medium",
+                    fontSize: 12,
+                  }}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+
       <SectionHeader label="Trending threats" />
+      {filteredAlerts.length === 0 ? (
+        <View
+          testID="empty-alerts"
+          style={{
+            backgroundColor: c.card,
+            borderColor: c.border,
+            borderWidth: 1,
+            borderStyle: "dashed",
+            borderRadius: 14,
+            padding: 18,
+            marginBottom: 24,
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: c.mutedForeground,
+              fontFamily: "Inter_400Regular",
+              fontSize: 13,
+              textAlign: "center",
+            }}
+          >
+            No curated alerts in this category.
+          </Text>
+        </View>
+      ) : (
       <View style={{ gap: 10, marginBottom: 24 }}>
-        {CURATED_ALERTS.map((alert, i) => {
+        {filteredAlerts.map((alert, i) => {
           const isHigh = alert.risk === "HIGH";
           const accent = isHigh ? c.danger : c.caution;
           const accentBg = isHigh ? c.dangerBg : c.cautionBg;
@@ -332,6 +468,7 @@ export default function AlertsScreen() {
           );
         })}
       </View>
+      )}
 
       <View
         style={{
@@ -352,7 +489,7 @@ export default function AlertsScreen() {
             textTransform: "uppercase",
           }}
         >
-          Reported by users{reports.length > 0 ? ` (${reports.length})` : ""}
+          Reported by users{filteredReports.length > 0 ? ` (${filteredReports.length})` : ""}
         </Text>
       </View>
 
@@ -360,7 +497,7 @@ export default function AlertsScreen() {
         <View style={{ paddingVertical: 40, alignItems: "center" }}>
           <ActivityIndicator size="small" color={c.mutedForeground} />
         </View>
-      ) : reports.length === 0 ? (
+      ) : filteredReports.length === 0 ? (
         <View
           style={{
             backgroundColor: c.card,
@@ -381,21 +518,27 @@ export default function AlertsScreen() {
               lineHeight: 19,
             }}
           >
-            No community reports yet. After scanning a suspicious item, tap{" "}
-            <Text
-              style={{
-                color: c.foreground,
-                fontFamily: "Inter_600SemiBold",
-              }}
-            >
-              Report scam
-            </Text>{" "}
-            to share it here and protect others.
+            {reports.length === 0 ? (
+              <>
+                No community reports yet. After scanning a suspicious item, tap{" "}
+                <Text
+                  style={{
+                    color: c.foreground,
+                    fontFamily: "Inter_600SemiBold",
+                  }}
+                >
+                  Report scam
+                </Text>{" "}
+                to share it here and protect others.
+              </>
+            ) : (
+              "No community reports in this category yet."
+            )}
           </Text>
         </View>
       ) : (
         <View style={{ gap: 10 }}>
-          {reports.map((r) => (
+          {filteredReports.map((r) => (
             <View
               key={r.id}
               style={{

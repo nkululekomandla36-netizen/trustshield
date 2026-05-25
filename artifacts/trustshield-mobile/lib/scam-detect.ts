@@ -33,7 +33,9 @@ export function findRedFlags(input: string): string[] {
 export const FAMILY_MESSAGE =
   "\u26A0 Be careful of scams. Never share your OTP or banking details with anyone — banks will never ask. If you're unsure about a link or message, check it with TrustShield before tapping or replying. \u2764";
 
-export type Verdict = "SAFE" | "CAUTION" | "HIGH_RISK";
+import type { ScanVerdict } from "@workspace/intelligence";
+export type { ScanVerdict } from "@workspace/intelligence";
+export type Verdict = ScanVerdict;
 
 export function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();

@@ -29,6 +29,12 @@ const CATEGORY_ICON: Record<ScamCategory, IconName> = {
   IMPERSONATION: "user-x",
   JOB_SCAM: "briefcase",
   OTP_SCAM: "key",
+  FAKE_SUPPORT: "headphones",
+  BUSINESS_PARTNERSHIP: "briefcase",
+  CRYPTO_SCAM: "trending-up",
+  ROMANCE_SCAM: "heart",
+  GIVEAWAY_SCAM: "gift",
+  AI_IMPERSONATION: "cpu",
   GENERIC_THREAT: "alert-triangle",
 };
 

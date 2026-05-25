@@ -6,8 +6,10 @@ import { anthropic } from "@workspace/integrations-anthropic-ai";
 import {
   type ScamCategory,
   type DeliveryType,
+  type ScanVerdict,
   normalizeCategory,
   normalizeDelivery,
+  normalizeVerdict,
   toDeliveryType,
   SCAM_CATEGORIES,
   DEFAULT_CATEGORY,
@@ -17,13 +19,26 @@ import { getIntelSummary } from "../lib/intel";
 const router = Router();
 
 interface AIVerdict {
-  verdict: "SAFE" | "CAUTION" | "HIGH_RISK";
+  verdict: ScanVerdict;
   confidence: number;
   category: ScamCategory;
   summary: string;
   advice: string;
   threats: string[];
+  manipulationTactics: string[];
+  nextSteps: string[];
 }
+
+const TACTIC_VOCAB = [
+  "false urgency",
+  "fake authority",
+  "fear appeal",
+  "scarcity",
+  "reciprocity",
+  "social proof",
+  "isolation",
+  "flattery",
+];
 
 function buildPrompt(delivery: DeliveryType, content: string): string {
   const categoryList = SCAM_CATEGORIES.join(" | ");
@@ -33,26 +48,39 @@ function buildPrompt(delivery: DeliveryType, content: string): string {
 
 Respond with ONLY a single valid JSON object — no markdown, no code fences, no commentary. Use this exact shape:
 {
-  "verdict": "SAFE" | "CAUTION" | "HIGH_RISK",
+  "verdict": "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL",
   "confidence": <integer 0-100>,
   "category": "${categoryList}",
   "summary": "<one short sentence describing what this is>",
   "advice": "<2-3 sentence plain-language guidance for a non-technical person>",
-  "threats": ["<short label for each red flag, max 6 items>"]
+  "threats": ["<short label for each red flag, max 6 items>"],
+  "manipulationTactics": ["<persuasion technique, max 5 items>"],
+  "nextSteps": ["<concrete short action the user should take, max 5 items>"]
 }
 
 Verdict guidance:
 - SAFE: looks legitimate, no red flags
 - CAUTION: some suspicious indicators but not clearly malicious
 - HIGH_RISK: clear scam, phishing, or fraud indicators
+- CRITICAL: HIGH_RISK AND (confidence ≥ 90) AND involves credential theft, direct financial loss, or impersonation of a regulated entity (bank, tax authority, police, healthcare)
 
 Category guidance — pick the SINGLE best match. You MUST return one of these exact strings, no variations:
 - PHISHING: fake login pages, lookalike domains, credential-stealing forms
 - FRAUD: money/banking scams, fake refunds, payment requests, investment fraud
-- IMPERSONATION: pretending to be a trusted brand, agency, or person
+- IMPERSONATION: generic impersonation of a trusted brand, agency, or person
 - JOB_SCAM: fake job offers, work-from-home schemes, upfront fees
 - OTP_SCAM: requests for one-time passwords, PINs, or verification codes
+- FAKE_SUPPORT: pretending to be Meta/Facebook/Google/Apple/Microsoft/banking support
+- BUSINESS_PARTNERSHIP: fake brand-deal, sponsorship, or creator-collab offers
+- CRYPTO_SCAM: crypto/NFT/airdrop scams, fake exchanges, "guaranteed returns"
+- ROMANCE_SCAM: online relationship building leading to money/gift requests
+- GIVEAWAY_SCAM: fake prize, lottery, sweepstakes, or "you've won" messages
+- AI_IMPERSONATION: cloned voices, deepfakes, or AI-generated messages pretending to be someone known to the user
 - GENERIC_THREAT: suspicious but doesn't fit above categories, or content is SAFE
+
+Manipulation tactics — prefer terms from this vocabulary when applicable, but free-form is allowed: ${TACTIC_VOCAB.join(", ")}.
+
+Next steps — short imperative actions like "Do not click the link", "Call your bank using the number on the back of your card", "Block and report the sender".
 
 `;
 
@@ -68,28 +96,52 @@ Look for: lookalike domains, suspicious TLDs, URL shorteners hiding destinations
 ${content}
 """
 
-Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies.`;
+Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, fake brand-partnership offers, fake Meta/Google/Apple/bank support, AI-impersonation patterns (cloned voice, "this is your son", "new number"), impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies.`;
+}
+
+function clampStrArr(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((v): v is string | number | boolean => v !== null && v !== undefined)
+    .map((v) => String(v).trim())
+    .filter((v) => v.length > 0)
+    .slice(0, max);
 }
 
 function parseVerdict(text: string): AIVerdict {
   const cleaned = text.replace(/```json|```/g, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
-  const jsonText = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+  const jsonText =
+    start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
 
   try {
     const parsed = JSON.parse(jsonText);
-    const verdictRaw = String(parsed.verdict ?? "CAUTION").toUpperCase().replace(/[\s-]/g, "_");
-    const verdict: AIVerdict["verdict"] =
-      verdictRaw === "SAFE" || verdictRaw === "HIGH_RISK" ? verdictRaw : "CAUTION";
+    const verdict = normalizeVerdict(String(parsed.verdict ?? "CAUTION"));
+    const confidence = Math.max(
+      0,
+      Math.min(100, Math.round(Number(parsed.confidence ?? 50))),
+    );
+
+    // Enforce CRITICAL gate: only allow CRITICAL when confidence ≥ 90.
+    // The AI's category/summary already encodes whether it's a credential
+    // theft / financial / regulated-entity scam; we trust the model to
+    // self-elect CRITICAL but downgrade if confidence is too low.
+    const finalVerdict: ScanVerdict =
+      verdict === "CRITICAL" && confidence < 90 ? "HIGH_RISK" : verdict;
 
     return {
-      verdict,
-      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence ?? 50)))),
+      verdict: finalVerdict,
+      confidence,
       category: normalizeCategory(String(parsed.category ?? "")),
       summary: String(parsed.summary ?? "Analysis complete."),
-      advice: String(parsed.advice ?? "Treat this with caution and verify through official channels."),
-      threats: Array.isArray(parsed.threats) ? parsed.threats.map(String).slice(0, 6) : [],
+      advice: String(
+        parsed.advice ??
+          "Treat this with caution and verify through official channels.",
+      ),
+      threats: clampStrArr(parsed.threats, 6),
+      manipulationTactics: clampStrArr(parsed.manipulationTactics, 5),
+      nextSteps: clampStrArr(parsed.nextSteps, 5),
     };
   } catch {
     return {
@@ -97,8 +149,14 @@ function parseVerdict(text: string): AIVerdict {
       confidence: 50,
       category: DEFAULT_CATEGORY,
       summary: "Could not fully analyze this content.",
-      advice: "Treat this as suspicious. Do not click links, share personal information, or respond until you can verify the source through an official channel.",
+      advice:
+        "Treat this as suspicious. Do not click links, share personal information, or respond until you can verify the source through an official channel.",
       threats: ["Unable to parse AI analysis"],
+      manipulationTactics: [],
+      nextSteps: [
+        "Do not click any links in this message",
+        "Verify the sender through an official channel",
+      ],
     };
   }
 }
@@ -113,20 +171,8 @@ router.post("/scan", async (req, res) => {
   const { content } = body.data;
 
   // Match scan content against trending/rising intel patterns.
-  // The matcher is deliberately defensive: tolerates missing patterns, missing
-  // fields, and any pattern shape. Reads `keywords` (string[]) primarily —
-  // populated by lib/intel.ts via the canonical CATEGORY_KEYWORDS taxonomy.
-  // Falls back to legacy `keyword` / `type` strings for forward compat with
-  // any future pattern shapes. When nothing matches, result is `false` —
-  // never a crash.
-  //
-  // Matching is WORD-BOUNDARY aware (not raw substring): the phrase
-  // "verify your account" matches "Please verify your account today" but
-  // NOT "preverify your accountant" — protecting against bleed-through
-  // false positives from substring matches inside larger words.
+  // (Defensive matching; see file history for rationale.)
   const intel = await getIntelSummary();
-  // Pad with whitespace + collapse non-word runs to single spaces so that
-  // word-boundary checks work uniformly at start/end of the content.
   const text = ` ${content.toLowerCase().replace(/[^a-z0-9$]+/g, " ").trim()} `;
 
   const phraseMatches = (phrase: string): boolean => {
@@ -175,8 +221,8 @@ router.post("/scan", async (req, res) => {
     });
 
     const block = message.content[0];
-    const text = block && block.type === "text" ? block.text : "";
-    aiVerdict = parseVerdict(text);
+    const aiText = block && block.type === "text" ? block.text : "";
+    aiVerdict = parseVerdict(aiText);
   } catch (err) {
     req.log.error({ err }, "AI scan failed — returning fallback verdict");
     aiVerdict = {
@@ -184,8 +230,14 @@ router.post("/scan", async (req, res) => {
       confidence: 60,
       category: DEFAULT_CATEGORY,
       summary: "Unable to fully verify this content right now.",
-      advice: "Treat this as suspicious. Avoid clicking links, sharing personal information, or replying until you can verify the source through an official channel.",
+      advice:
+        "Treat this as suspicious. Avoid clicking links, sharing personal information, or replying until you can verify the source through an official channel.",
       threats: ["AI verification unavailable — manual review recommended"],
+      manipulationTactics: [],
+      nextSteps: [
+        "Do not click any links until verified",
+        "Contact the sender through an official channel",
+      ],
     };
   }
 
@@ -200,6 +252,8 @@ router.post("/scan", async (req, res) => {
       summary: aiVerdict.summary,
       advice: aiVerdict.advice,
       threats: aiVerdict.threats,
+      manipulationTactics: aiVerdict.manipulationTactics,
+      nextSteps: aiVerdict.nextSteps,
     })
     .returning();
 
@@ -251,7 +305,10 @@ function formatScan(s: typeof scansTable.$inferSelect) {
     ...s,
     delivery: normalizeDelivery(s.delivery),
     category: normalizeCategory(s.category),
+    verdict: normalizeVerdict(s.verdict),
     threats: (s.threats as string[]) ?? [],
+    manipulationTactics: (s.manipulationTactics as string[]) ?? [],
+    nextSteps: (s.nextSteps as string[]) ?? [],
     createdAt: s.createdAt.toISOString(),
   };
 }

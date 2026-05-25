@@ -23,5 +23,10 @@ export interface Scan {
   summary: string;
   advice: string;
   threats: string[];
+  /** Persuasion techniques the scammer is using (e.g. "false urgency", "fake authority", "fear appeal"). Drawn from a small closed vocabulary suggested to the AI but accepted as free-form strings.
+   */
+  manipulationTactics: string[];
+  /** Concrete short actions the user should take next. */
+  nextSteps: string[];
   createdAt: Date;
 }

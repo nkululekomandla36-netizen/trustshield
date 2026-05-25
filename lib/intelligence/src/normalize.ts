@@ -1,10 +1,20 @@
-import type { ScamCategory, DeliveryType } from "./taxonomy";
+import type { ScamCategory, DeliveryType, ScanVerdict } from "./taxonomy";
 
 /**
  * Fuzzy category normaliser — converts any free-form string into a canonical
  * ScamCategory. Uses substring matching so AI variations like
- * "phishing attempt", "fraud scheme", "fake job offer" all map cleanly to the
- * canonical enum. Falls back to GENERIC_THREAT when nothing matches.
+ * "phishing attempt", "fake meta support", "crypto investment scam",
+ * "romance scammer", "fake giveaway" all map cleanly to the canonical enum.
+ * Falls back to GENERIC_THREAT when nothing matches.
+ *
+ * First-match-wins precedence (top to bottom):
+ *   phishing → fraud → job → otp → fake_support → business_partnership →
+ *   crypto → romance → giveaway → ai_impersonation → impersonation →
+ *   generic_threat
+ *
+ * The more specific buckets (fake_support, ai_impersonation) are matched
+ * before the generic "impersonation" bucket so an AI returning
+ * "fake meta support" or "ai voice clone" lands in the right place.
  *
  * Use this on UNTRUSTED inputs (AI responses, legacy DB rows, external feeds).
  * For already-canonical values, prefer toScamCategory (exact match).
@@ -14,8 +24,77 @@ export function normalizeCategory(value: string): ScamCategory {
 
   if (t.includes("phish")) return "PHISHING";
   if (t.includes("fraud")) return "FRAUD";
-  if (t.includes("job")) return "JOB_SCAM";
-  if (t.includes("otp")) return "OTP_SCAM";
+  if (t.includes("job") || t.includes("work from home") || t.includes("employment"))
+    return "JOB_SCAM";
+  if (t.includes("otp") || t.includes("one-time") || t.includes("one time password"))
+    return "OTP_SCAM";
+
+  if (
+    t.includes("fake support") ||
+    t.includes("fake_support") ||
+    t.includes("tech support") ||
+    t.includes("meta support") ||
+    t.includes("facebook support") ||
+    t.includes("google support") ||
+    t.includes("apple support") ||
+    t.includes("microsoft support") ||
+    t.includes("banking support") ||
+    t.includes("customer support scam")
+  )
+    return "FAKE_SUPPORT";
+
+  if (
+    t.includes("partnership") ||
+    t.includes("collab") ||
+    t.includes("sponsor") ||
+    t.includes("brand deal") ||
+    t.includes("business_partnership") ||
+    t.includes("business partnership")
+  )
+    return "BUSINESS_PARTNERSHIP";
+
+  if (
+    t.includes("crypto") ||
+    t.includes("bitcoin") ||
+    t.includes("ethereum") ||
+    t.includes("nft") ||
+    t.includes("airdrop") ||
+    t.includes("rug pull") ||
+    t.includes("token sale")
+  )
+    return "CRYPTO_SCAM";
+
+  if (
+    t.includes("romance") ||
+    t.includes("dating") ||
+    t.includes("catfish") ||
+    t.includes("love scam")
+  )
+    return "ROMANCE_SCAM";
+
+  if (
+    t.includes("giveaway") ||
+    t.includes("lottery") ||
+    t.includes("sweepstake") ||
+    t.includes("prize draw") ||
+    t.includes("you've won") ||
+    t.includes("you have won") ||
+    t.includes("free iphone") ||
+    t.includes("free gift")
+  )
+    return "GIVEAWAY_SCAM";
+
+  if (
+    t.includes("ai imperson") ||
+    t.includes("ai_imperson") ||
+    t.includes("deepfake") ||
+    t.includes("deep fake") ||
+    t.includes("voice clone") ||
+    t.includes("ai voice") ||
+    t.includes("ai-generated")
+  )
+    return "AI_IMPERSONATION";
+
   if (t.includes("imperson")) return "IMPERSONATION";
 
   return "GENERIC_THREAT";
@@ -35,4 +114,34 @@ export function normalizeDelivery(value: string): DeliveryType {
   if (t === "link" || t.includes("http")) return "LINK";
 
   return "MESSAGE";
+}
+
+/**
+ * Fuzzy verdict normaliser — converts any free-form string into a canonical
+ * ScanVerdict (SAFE | CAUTION | HIGH_RISK | CRITICAL). Handles AI variants
+ * like "critical risk", "high risk", "very high", "warning", etc.
+ *
+ * Falls back to CAUTION when nothing matches — never SAFE, since the
+ * default for unknown content should be cautious.
+ */
+export function normalizeVerdict(value: string): ScanVerdict {
+  const t = String(value ?? "")
+    .toUpperCase()
+    .replace(/[\s-]/g, "_");
+
+  if (t === "SAFE" || t === "HIGH_RISK" || t === "CRITICAL" || t === "CAUTION")
+    return t;
+
+  if (t.includes("CRITICAL") || t.includes("SEVERE") || t.includes("EXTREME"))
+    return "CRITICAL";
+  if (
+    t.includes("HIGH") ||
+    t.includes("DANGER") ||
+    t.includes("MALICIOUS") ||
+    t.includes("SCAM")
+  )
+    return "HIGH_RISK";
+  if (t === "OK" || t === "CLEAN" || t.includes("LEGITIMATE")) return "SAFE";
+
+  return "CAUTION";
 }

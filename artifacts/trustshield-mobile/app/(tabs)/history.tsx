@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,9 +18,16 @@ import {
   useClearScanHistory,
   getGetScanHistoryQueryKey,
 } from "@workspace/api-client-react";
+import {
+  SCAM_CATEGORIES,
+  CATEGORY_LABEL,
+  type ScamCategory,
+} from "@workspace/intelligence";
 
 import { useColors } from "@/hooks/useColors";
 import { timeAgo } from "@/lib/scam-detect";
+
+type CategoryFilter = "ALL" | ScamCategory;
 
 type IconName = React.ComponentProps<typeof Feather>["name"];
 
@@ -37,13 +44,21 @@ function getVerdictMeta(
         bg: c.safeBg,
         border: c.safeBorder,
       };
+    case "CRITICAL":
+      return {
+        label: "Critical",
+        icon: "alert-octagon",
+        color: c.critical,
+        bg: c.criticalBg,
+        border: c.criticalBorder,
+      };
     case "HIGH_RISK":
       return {
         label: "High Risk",
         icon: "alert-octagon",
-        color: c.danger,
-        bg: c.dangerBg,
-        border: c.dangerBorder,
+        color: c.highRisk,
+        bg: c.highRiskBg,
+        border: c.highRiskBorder,
       };
     default:
       return {
@@ -67,6 +82,18 @@ export default function HistoryScreen() {
     useClearScanHistory();
 
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [filter, setFilter] = useState<CategoryFilter>("ALL");
+
+  const filteredHistory = useMemo(() => {
+    if (!history) return [];
+    if (filter === "ALL") return history;
+    return history.filter((s) => s.category === filter);
+  }, [history, filter]);
+
+  const allCategories = useMemo<readonly ScamCategory[]>(
+    () => SCAM_CATEGORIES,
+    [],
+  );
 
   const toggleExpand = (id: number) => {
     setExpanded((prev) => {
@@ -212,6 +239,49 @@ export default function HistoryScreen() {
         )}
       </View>
 
+      {hasHistory && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+          style={{ marginBottom: 16, marginHorizontal: -18, paddingHorizontal: 18 }}
+          testID="filter-categories"
+        >
+          {(["ALL", ...allCategories] as CategoryFilter[]).map((cat) => {
+            const active = filter === cat;
+            const label = cat === "ALL" ? "All" : CATEGORY_LABEL[cat];
+            return (
+              <Pressable
+                key={cat}
+                onPress={() => setFilter(cat)}
+                testID={`filter-chip-${cat}`}
+                style={({ pressed }) => [
+                  {
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: active ? c.primary : c.border,
+                    backgroundColor: active ? c.primary : c.card,
+                    opacity: pressed ? 0.7 : 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: active ? c.primaryForeground : c.foreground,
+                    fontFamily: "Inter_500Medium",
+                    fontSize: 12,
+                  }}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+
       {!hasHistory ? (
         <View
           style={{
@@ -250,9 +320,60 @@ export default function HistoryScreen() {
             phishing.
           </Text>
         </View>
+      ) : filteredHistory.length === 0 ? (
+        <View
+          testID="empty-filter"
+          style={{
+            backgroundColor: c.card,
+            borderColor: c.border,
+            borderWidth: 1,
+            borderStyle: "dashed",
+            borderRadius: 14,
+            paddingVertical: 36,
+            paddingHorizontal: 24,
+            alignItems: "center",
+          }}
+        >
+          <Feather name="filter" size={28} color={c.mutedForeground} />
+          <Text
+            style={{
+              color: c.foreground,
+              fontFamily: "Inter_600SemiBold",
+              fontSize: 14,
+              marginTop: 12,
+            }}
+          >
+            No scans in this category
+          </Text>
+          <Pressable
+            onPress={() => setFilter("ALL")}
+            style={({ pressed }) => [
+              {
+                marginTop: 12,
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: c.border,
+                backgroundColor: c.background,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: c.foreground,
+                fontFamily: "Inter_500Medium",
+                fontSize: 12,
+              }}
+            >
+              Show all
+            </Text>
+          </Pressable>
+        </View>
       ) : (
         <View style={{ gap: 10 }}>
-          {history!.map((scan) => {
+          {filteredHistory.map((scan) => {
             const meta = getVerdictMeta(scan.verdict, c);
             const isExpanded = expanded.has(scan.id);
 

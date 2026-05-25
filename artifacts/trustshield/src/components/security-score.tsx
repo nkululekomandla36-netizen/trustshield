@@ -9,7 +9,8 @@ interface Scan {
 function calculateScore(scans: Scan[]): number {
   let score = 50;
   scans.forEach((s) => {
-    if (s.verdict === "HIGH_RISK") score -= 15;
+    if (s.verdict === "CRITICAL") score -= 25;
+    else if (s.verdict === "HIGH_RISK") score -= 15;
     else if (s.verdict === "CAUTION") score -= 5;
     else if (s.verdict === "SAFE") score += 2;
   });

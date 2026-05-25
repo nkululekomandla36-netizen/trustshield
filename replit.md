@@ -20,9 +20,10 @@ TrustShield — a personal scam scanner for everyday users. Paste any suspicious
 
 - **Scan** — Single smart input that auto-detects link vs. message; live red-flag warnings as you type; ⌘/Ctrl+Enter to scan; AI verdict with confidence bar, threats, and advice; Report-this-scam and Protect-family actions on the result
 - **Security Score** — 0-100 score (Strong ≥80, Watchful ≥50, At Risk <50) calculated from scan history, displayed at the top of Scan
-- **Alerts** — Curated trending scams plus a live "Reported by users" feed
+- **Alerts** — Curated trending scams (one per category, covering all 12) plus a live "Reported by users" feed, with horizontal category filter chips
 - **Learn** — Six core safety rules in a card grid
-- **History** — Past scans with expand/delete/clear
+- **History** — Past scans with expand/delete/clear and horizontal category filter chips (test IDs: `filter-categories`, `filter-chip-{CAT}`, `empty-filter`)
+- **Manipulation tactics & next steps** — Every scan result surfaces a `manipulationTactics[]` badge row (Urgency, Authority, Fear, Scarcity, Reciprocity, Social Proof, etc.) and a `nextSteps[]` action list, rendered on both web (`section-next-steps`) and mobile (`testID="section-next-steps"`).
 - **Push-like alerts** — One-shot welcome toast on app load (per session) highlighting current threats
 - **AI fallback** — If the AI service is unreachable, the scan still completes with a CAUTION verdict and safe-default advice instead of failing
 
@@ -45,13 +46,14 @@ TrustShield — a personal scam scanner for everyday users. Paste any suspicious
 Defined once in `lib/intelligence/src/taxonomy.ts` and re-exported from `@workspace/intelligence`. The OpenAPI spec mirrors these as `ScamCategory` and `DeliveryType` enums. Web and mobile artifacts both depend on `@workspace/intelligence` and re-export the canonical types from their local `lib/scam-detect.ts`.
 
 - **`DeliveryType`** = `"LINK" | "MESSAGE"` — *how* the content arrived (delivery channel). Stored in the `delivery` column. **Always UPPERCASE** — the API rejects lowercase values with HTTP 400.
-- **`ScamCategory`** = `"PHISHING" | "FRAUD" | "IMPERSONATION" | "JOB_SCAM" | "OTP_SCAM" | "GENERIC_THREAT"` — *what kind* of scam. Stored in the `category` column. Default `"GENERIC_THREAT"`. The Anthropic prompt asks the model to classify each scan into one of these.
+- **`ScamCategory`** = `"PHISHING" | "FRAUD" | "IMPERSONATION" | "JOB_SCAM" | "OTP_SCAM" | "FAKE_SUPPORT" | "BUSINESS_PARTNERSHIP" | "CRYPTO_SCAM" | "ROMANCE_SCAM" | "GIVEAWAY_SCAM" | "AI_IMPERSONATION" | "GENERIC_THREAT"` — *what kind* of scam. Stored in the `category` column. Default `"GENERIC_THREAT"`. The Anthropic prompt asks the model to classify each scan into one of these.
+- **`ScanVerdict`** = `"SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL"` — 4-tier verdict. Colors: SAFE=green, CAUTION=amber, HIGH_RISK=orange, CRITICAL=red. CRITICAL is gated server-side to require confidence ≥90 in `parseVerdict`; lower-confidence "critical" predictions are demoted to HIGH_RISK to prevent over-alarming. Security-score weights: CRITICAL −25, HIGH_RISK −15, CAUTION −5, SAFE +2.
 
 These are **independent dimensions** — a phishing attack can arrive as a link OR a message. The intel feed (`/api/intel/feed`, `/api/intel/rising`) aggregates by `category`, NOT by delivery type.
 
 **Strict AI output rule + fuzzy normaliser layer:** the AI is NOT allowed to return free-form types.
 - **At the API edge** — Zod strictly validates `delivery` against `["LINK","MESSAGE"]` (HTTP 400 on anything else). Client contract is non-negotiable.
-- **Internally** — a fuzzy normaliser at `lib/intelligence/src/normalize.ts` (`normalizeCategory`, `normalizeDelivery`) runs on every AI response, every DB read, and every report write. Substring-matches dirty inputs (e.g. AI returns `"phishing attempt"` → `PHISHING`, `"fake job offer"` → `JOB_SCAM`, legacy `"link"` → `LINK`, `"https://..."` → `LINK`). First-match-wins precedence: phish → fraud → job → otp → imperson, fallback `GENERIC_THREAT`. Free-form delivery falls back to `MESSAGE`. This ensures legacy and AI-variant data is canonicalised on read without ever persisting garbage.
+- **Internally** — a fuzzy normaliser at `lib/intelligence/src/normalize.ts` (`normalizeCategory`, `normalizeDelivery`) runs on every AI response, every DB read, and every report write. Substring-matches dirty inputs (e.g. AI returns `"phishing attempt"` → `PHISHING`, `"fake job offer"` → `JOB_SCAM`, legacy `"link"` → `LINK`, `"https://..."` → `LINK`). First-match-wins precedence: phish → fraud → job → otp → fake_support → partnership → crypto → romance → giveaway → ai_impersonation → imperson, fallback `GENERIC_THREAT`. Free-form delivery falls back to `MESSAGE`. This ensures legacy and AI-variant data is canonicalised on read without ever persisting garbage.
 
 Canonical scan/report response shape:
 ```ts
@@ -60,11 +62,13 @@ Canonical scan/report response shape:
   id: number,
   delivery: "LINK" | "MESSAGE",
   category: ScamCategory,
-  verdict: "SAFE" | "CAUTION" | "HIGH_RISK",
+  verdict: ScanVerdict,                  // SAFE | CAUTION | HIGH_RISK | CRITICAL
   confidence: 0..100,
   summary: string,
   advice: string,
   threats: string[],
+  manipulationTactics: string[],         // e.g. "Urgency", "Authority", "Fear" — persisted jsonb
+  nextSteps: string[],                   // actionable user-facing steps — persisted jsonb
   createdAt: ISO8601 string
 }
 

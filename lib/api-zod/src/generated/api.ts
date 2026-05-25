@@ -47,11 +47,21 @@ export const CreateScanResponse = zod
         "IMPERSONATION",
         "JOB_SCAM",
         "OTP_SCAM",
+        "FAKE_SUPPORT",
+        "BUSINESS_PARTNERSHIP",
+        "CRYPTO_SCAM",
+        "ROMANCE_SCAM",
+        "GIVEAWAY_SCAM",
+        "AI_IMPERSONATION",
         "GENERIC_THREAT",
       ])
       .describe("What KIND of scam this is. Independent of delivery channel."),
     content: zod.string(),
-    verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
+    verdict: zod
+      .enum(["SAFE", "CAUTION", "HIGH_RISK", "CRITICAL"])
+      .describe(
+        "Four-tier scan verdict. SAFE = looks legitimate; CAUTION = some suspicious indicators; HIGH_RISK = clear scam\/phishing\/fraud indicators; CRITICAL = HIGH_RISK + credential theft, financial loss, or regulated-entity impersonation with confidence ≥90.\n",
+      ),
     confidence: zod
       .number()
       .min(createScanResponseOneConfidenceMin)
@@ -59,6 +69,14 @@ export const CreateScanResponse = zod
     summary: zod.string(),
     advice: zod.string(),
     threats: zod.array(zod.string()),
+    manipulationTactics: zod
+      .array(zod.string())
+      .describe(
+        'Persuasion techniques the scammer is using (e.g. \"false urgency\", \"fake authority\", \"fear appeal\"). Drawn from a small closed vocabulary suggested to the AI but accepted as free-form strings.\n',
+      ),
+    nextSteps: zod
+      .array(zod.string())
+      .describe("Concrete short actions the user should take next."),
     createdAt: zod.coerce.date(),
   })
   .and(
@@ -115,11 +133,21 @@ export const GetScanHistoryResponseItem = zod.object({
       "IMPERSONATION",
       "JOB_SCAM",
       "OTP_SCAM",
+      "FAKE_SUPPORT",
+      "BUSINESS_PARTNERSHIP",
+      "CRYPTO_SCAM",
+      "ROMANCE_SCAM",
+      "GIVEAWAY_SCAM",
+      "AI_IMPERSONATION",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
-  verdict: zod.enum(["SAFE", "CAUTION", "HIGH_RISK"]),
+  verdict: zod
+    .enum(["SAFE", "CAUTION", "HIGH_RISK", "CRITICAL"])
+    .describe(
+      "Four-tier scan verdict. SAFE = looks legitimate; CAUTION = some suspicious indicators; HIGH_RISK = clear scam\/phishing\/fraud indicators; CRITICAL = HIGH_RISK + credential theft, financial loss, or regulated-entity impersonation with confidence ≥90.\n",
+    ),
   confidence: zod
     .number()
     .min(getScanHistoryResponseConfidenceMin)
@@ -127,6 +155,14 @@ export const GetScanHistoryResponseItem = zod.object({
   summary: zod.string(),
   advice: zod.string(),
   threats: zod.array(zod.string()),
+  manipulationTactics: zod
+    .array(zod.string())
+    .describe(
+      'Persuasion techniques the scammer is using (e.g. \"false urgency\", \"fake authority\", \"fear appeal\"). Drawn from a small closed vocabulary suggested to the AI but accepted as free-form strings.\n',
+    ),
+  nextSteps: zod
+    .array(zod.string())
+    .describe("Concrete short actions the user should take next."),
   createdAt: zod.coerce.date(),
 });
 export const GetScanHistoryResponse = zod.array(GetScanHistoryResponseItem);
@@ -161,6 +197,12 @@ export const GetReportsResponseItem = zod.object({
       "IMPERSONATION",
       "JOB_SCAM",
       "OTP_SCAM",
+      "FAKE_SUPPORT",
+      "BUSINESS_PARTNERSHIP",
+      "CRYPTO_SCAM",
+      "ROMANCE_SCAM",
+      "GIVEAWAY_SCAM",
+      "AI_IMPERSONATION",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -187,6 +229,12 @@ export const CreateReportBody = zod.object({
       "IMPERSONATION",
       "JOB_SCAM",
       "OTP_SCAM",
+      "FAKE_SUPPORT",
+      "BUSINESS_PARTNERSHIP",
+      "CRYPTO_SCAM",
+      "ROMANCE_SCAM",
+      "GIVEAWAY_SCAM",
+      "AI_IMPERSONATION",
       "GENERIC_THREAT",
     ])
     .optional()
@@ -208,6 +256,12 @@ export const CreateReportResponse = zod.object({
       "IMPERSONATION",
       "JOB_SCAM",
       "OTP_SCAM",
+      "FAKE_SUPPORT",
+      "BUSINESS_PARTNERSHIP",
+      "CRYPTO_SCAM",
+      "ROMANCE_SCAM",
+      "GIVEAWAY_SCAM",
+      "AI_IMPERSONATION",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -231,6 +285,12 @@ export const GetIntelFeedResponse = zod.object({
           "IMPERSONATION",
           "JOB_SCAM",
           "OTP_SCAM",
+          "FAKE_SUPPORT",
+          "BUSINESS_PARTNERSHIP",
+          "CRYPTO_SCAM",
+          "ROMANCE_SCAM",
+          "GIVEAWAY_SCAM",
+          "AI_IMPERSONATION",
           "GENERIC_THREAT",
         ])
         .describe(
@@ -264,6 +324,12 @@ export const GetIntelRisingResponse = zod.object({
           "IMPERSONATION",
           "JOB_SCAM",
           "OTP_SCAM",
+          "FAKE_SUPPORT",
+          "BUSINESS_PARTNERSHIP",
+          "CRYPTO_SCAM",
+          "ROMANCE_SCAM",
+          "GIVEAWAY_SCAM",
+          "AI_IMPERSONATION",
           "GENERIC_THREAT",
         ])
         .describe(

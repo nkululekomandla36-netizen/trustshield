@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetScanHistory,
@@ -6,6 +6,11 @@ import {
   useClearScanHistory,
   getGetScanHistoryQueryKey,
 } from "@workspace/api-client-react";
+import {
+  SCAM_CATEGORIES,
+  CATEGORY_LABEL,
+  type ScamCategory,
+} from "@workspace/intelligence";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -50,10 +55,18 @@ const VERDICT_META: Record<string, { label: string; icon: typeof ShieldCheck; ba
   HIGH_RISK: {
     label: "High Risk",
     icon: ShieldAlert,
-    badgeClass: "bg-red-500/15 text-red-300 border-red-500/30",
+    badgeClass: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+    iconClass: "text-orange-400",
+  },
+  CRITICAL: {
+    label: "Critical",
+    icon: ShieldAlert,
+    badgeClass: "bg-red-500/20 text-red-200 border-red-500/40",
     iconClass: "text-red-400",
   },
 };
+
+type CategoryFilter = "ALL" | ScamCategory;
 
 export default function HistoryPage() {
   const queryClient = useQueryClient();
@@ -62,6 +75,13 @@ export default function HistoryPage() {
   const { mutate: clearHistory, isPending: isClearing } = useClearScanHistory();
 
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [filter, setFilter] = useState<CategoryFilter>("ALL");
+
+  const filtered = useMemo(() => {
+    if (!history) return [];
+    if (filter === "ALL") return history;
+    return history.filter((s) => s.category === filter);
+  }, [history, filter]);
 
   const toggleExpand = (id: number) => {
     setExpanded((prev) => {
@@ -113,7 +133,7 @@ export default function HistoryPage() {
           </p>
         </div>
 
-        {history && history.length > 0 && (
+        {filtered.length > 0 && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" disabled={isClearing} data-testid="button-clear-all">
@@ -125,7 +145,7 @@ export default function HistoryPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Clear all scan history?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete all {history.length} saved scans. This cannot be undone.
+                  This will permanently delete all {history?.length ?? 0} saved scans. This cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -138,6 +158,36 @@ export default function HistoryPage() {
           </AlertDialog>
         )}
       </div>
+
+      {history && history.length > 0 && (
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="tablist"
+          aria-label="Filter by category"
+          data-testid="filter-categories"
+        >
+          {(["ALL", ...SCAM_CATEGORIES] as CategoryFilter[]).map((cat) => {
+            const active = filter === cat;
+            const label = cat === "ALL" ? "All" : CATEGORY_LABEL[cat];
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilter(cat)}
+                aria-pressed={active}
+                data-testid={`filter-chip-${cat}`}
+                className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card text-muted-foreground border-border hover:bg-muted"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {!history || history.length === 0 ? (
         <Card className="border-dashed">
@@ -152,9 +202,21 @@ export default function HistoryPage() {
             </Link>
           </CardContent>
         </Card>
+      ) : filtered.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent
+            className="flex flex-col items-center justify-center py-12 text-center"
+            data-testid="empty-filter"
+          >
+            <HistoryIcon className="h-9 w-9 text-muted-foreground mb-3" />
+            <p className="text-sm text-muted-foreground max-w-xs">
+              No scans in this category yet. Try a different filter.
+            </p>
+          </CardContent>
+        </Card>
       ) : (
         <div className="space-y-3">
-          {history.map((scan) => {
+          {filtered.map((scan) => {
             const verdict = VERDICT_META[scan.verdict] ?? VERDICT_META.CAUTION;
             const Icon = verdict.icon;
             const TypeIcon = scan.delivery === "LINK" ? Link2 : MessageSquare;

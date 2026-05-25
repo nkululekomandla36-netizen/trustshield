@@ -39,6 +39,18 @@ const colors = {
     dangerBg: "rgba(248, 113, 113, 0.08)",
     dangerBorder: "rgba(248, 113, 113, 0.3)",
 
+    highRisk: "#fb923c",
+    highRiskBg: "rgba(251, 146, 60, 0.08)",
+    highRiskBorder: "rgba(251, 146, 60, 0.3)",
+
+    critical: "#ef4444",
+    criticalBg: "rgba(239, 68, 68, 0.16)",
+    criticalBorder: "rgba(239, 68, 68, 0.5)",
+
+    purple: "#c084fc",
+    purpleBg: "rgba(192, 132, 252, 0.1)",
+    purpleBorder: "rgba(192, 132, 252, 0.3)",
+
     pink: "#f472b6",
   },
 

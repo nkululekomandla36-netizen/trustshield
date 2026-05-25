@@ -30,7 +30,26 @@ export const ScamCategory = {
   IMPERSONATION: "IMPERSONATION",
   JOB_SCAM: "JOB_SCAM",
   OTP_SCAM: "OTP_SCAM",
+  FAKE_SUPPORT: "FAKE_SUPPORT",
+  BUSINESS_PARTNERSHIP: "BUSINESS_PARTNERSHIP",
+  CRYPTO_SCAM: "CRYPTO_SCAM",
+  ROMANCE_SCAM: "ROMANCE_SCAM",
+  GIVEAWAY_SCAM: "GIVEAWAY_SCAM",
+  AI_IMPERSONATION: "AI_IMPERSONATION",
   GENERIC_THREAT: "GENERIC_THREAT",
+} as const;
+
+/**
+ * Four-tier scan verdict. SAFE = looks legitimate; CAUTION = some suspicious indicators; HIGH_RISK = clear scam/phishing/fraud indicators; CRITICAL = HIGH_RISK + credential theft, financial loss, or regulated-entity impersonation with confidence ≥90.
+
+ */
+export type ScanVerdict = (typeof ScanVerdict)[keyof typeof ScanVerdict];
+
+export const ScanVerdict = {
+  SAFE: "SAFE",
+  CAUTION: "CAUTION",
+  HIGH_RISK: "HIGH_RISK",
+  CRITICAL: "CRITICAL",
 } as const;
 
 export interface ScanRequest {
@@ -41,14 +60,6 @@ export interface ScanRequest {
    */
   content: string;
 }
-
-export type ScanVerdict = (typeof ScanVerdict)[keyof typeof ScanVerdict];
-
-export const ScanVerdict = {
-  SAFE: "SAFE",
-  CAUTION: "CAUTION",
-  HIGH_RISK: "HIGH_RISK",
-} as const;
 
 export interface Scan {
   id: number;
@@ -64,6 +75,11 @@ export interface Scan {
   summary: string;
   advice: string;
   threats: string[];
+  /** Persuasion techniques the scammer is using (e.g. "false urgency", "fake authority", "fear appeal"). Drawn from a small closed vocabulary suggested to the AI but accepted as free-form strings.
+   */
+  manipulationTactics: string[];
+  /** Concrete short actions the user should take next. */
+  nextSteps: string[];
   createdAt: string;
 }
 

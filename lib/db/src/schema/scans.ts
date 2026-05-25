@@ -14,6 +14,10 @@ export const scansTable = pgTable("scans", {
   summary: text("summary").notNull(),
   advice: text("advice").notNull(),
   threats: jsonb("threats").$type<string[]>().default([]),
+  manipulationTactics: jsonb("manipulation_tactics")
+    .$type<string[]>()
+    .default([]),
+  nextSteps: jsonb("next_steps").$type<string[]>().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

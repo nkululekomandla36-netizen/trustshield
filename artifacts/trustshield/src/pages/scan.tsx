@@ -48,10 +48,18 @@ const VERDICT_META = {
   HIGH_RISK: {
     label: "High Risk",
     icon: ShieldAlert,
-    badgeClass: "bg-red-500/15 text-red-300 border-red-500/30",
-    cardClass: "border-red-500/40 bg-red-500/5",
+    badgeClass: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+    cardClass: "border-orange-500/40 bg-orange-500/5",
+    iconClass: "text-orange-400",
+    barClass: "bg-orange-400",
+  },
+  CRITICAL: {
+    label: "Critical",
+    icon: ShieldAlert,
+    badgeClass: "bg-red-500/20 text-red-200 border-red-500/40",
+    cardClass: "border-red-500/60 bg-red-500/10",
     iconClass: "text-red-400",
-    barClass: "bg-red-400",
+    barClass: "bg-red-500",
   },
 } as const;
 
@@ -342,6 +350,46 @@ function VerdictResult({
                 </Badge>
               ))}
             </div>
+          </div>
+        )}
+
+        {scan.manipulationTactics && scan.manipulationTactics.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Manipulation tactics
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {scan.manipulationTactics.map((tactic, i) => (
+                <Badge
+                  key={i}
+                  variant="outline"
+                  className="border-purple-500/30 bg-purple-500/10 text-purple-200 font-normal"
+                  data-testid={`badge-tactic-${i}`}
+                >
+                  {tactic}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {scan.nextSteps && scan.nextSteps.length > 0 && (
+          <div className="space-y-2" data-testid="section-next-steps">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              What to do next
+            </h3>
+            <ul className="space-y-1.5">
+              {scan.nextSteps.map((step, i) => (
+                <li
+                  key={i}
+                  className="text-sm text-foreground/90 flex gap-2 leading-snug"
+                  data-testid={`next-step-${i}`}
+                >
+                  <span className="text-primary mt-0.5">→</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

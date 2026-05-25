@@ -35,29 +35,38 @@ const VERDICT_LABEL: Record<Verdict, string> = {
   SAFE: "Safe",
   CAUTION: "Caution",
   HIGH_RISK: "High Risk",
+  CRITICAL: "Critical",
 };
 
 function getVerdictMeta(verdict: string, c: ReturnType<typeof useColors>) {
   switch (verdict) {
     case "SAFE":
       return {
-        label: "Safe",
+        label: VERDICT_LABEL.SAFE,
         icon: "shield" as const,
         color: c.safe,
         bg: c.safeBg,
         border: c.safeBorder,
       };
+    case "CRITICAL":
+      return {
+        label: VERDICT_LABEL.CRITICAL,
+        icon: "alert-octagon" as const,
+        color: c.critical,
+        bg: c.criticalBg,
+        border: c.criticalBorder,
+      };
     case "HIGH_RISK":
       return {
-        label: "High Risk",
+        label: VERDICT_LABEL.HIGH_RISK,
         icon: "alert-octagon" as const,
-        color: c.danger,
-        bg: c.dangerBg,
-        border: c.dangerBorder,
+        color: c.highRisk,
+        bg: c.highRiskBg,
+        border: c.highRiskBorder,
       };
     default:
       return {
-        label: "Caution",
+        label: VERDICT_LABEL.CAUTION,
         icon: "alert-triangle" as const,
         color: c.caution,
         bg: c.cautionBg,
@@ -69,7 +78,8 @@ function getVerdictMeta(verdict: string, c: ReturnType<typeof useColors>) {
 function calculateScore(scans: { verdict: string }[]): number {
   let score = 50;
   scans.forEach((s) => {
-    if (s.verdict === "HIGH_RISK") score -= 15;
+    if (s.verdict === "CRITICAL") score -= 25;
+    else if (s.verdict === "HIGH_RISK") score -= 15;
     else if (s.verdict === "CAUTION") score -= 5;
     else if (s.verdict === "SAFE") score += 2;
   });
@@ -746,6 +756,97 @@ export default function ScanScreen() {
                       }}
                     >
                       {t}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Manipulation tactics */}
+          {result.manipulationTactics && result.manipulationTactics.length > 0 && (
+            <View style={{ marginTop: 14 }} testID="section-manipulation-tactics">
+              <Text
+                style={{
+                  color: c.mutedForeground,
+                  fontFamily: "Inter_600SemiBold",
+                  fontSize: 11,
+                  letterSpacing: 0.6,
+                  textTransform: "uppercase",
+                  marginBottom: 6,
+                }}
+              >
+                Manipulation tactics
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                {result.manipulationTactics.map((t: string, i: number) => (
+                  <View
+                    key={i}
+                    style={{
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
+                      borderRadius: 6,
+                      backgroundColor: c.purpleBg,
+                      borderWidth: 1,
+                      borderColor: c.purpleBorder,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: c.purple,
+                        fontFamily: "Inter_500Medium",
+                        fontSize: 12,
+                      }}
+                    >
+                      {t}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Next steps */}
+          {result.nextSteps && result.nextSteps.length > 0 && (
+            <View style={{ marginTop: 14 }} testID="section-next-steps">
+              <Text
+                style={{
+                  color: c.mutedForeground,
+                  fontFamily: "Inter_600SemiBold",
+                  fontSize: 11,
+                  letterSpacing: 0.6,
+                  textTransform: "uppercase",
+                  marginBottom: 6,
+                }}
+              >
+                What to do next
+              </Text>
+              <View style={{ gap: 6 }}>
+                {result.nextSteps.map((step: string, i: number) => (
+                  <View
+                    key={i}
+                    style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}
+                  >
+                    <Text
+                      style={{
+                        color: c.primary,
+                        fontFamily: "Inter_600SemiBold",
+                        fontSize: 13,
+                        marginTop: 1,
+                      }}
+                    >
+                      →
+                    </Text>
+                    <Text
+                      style={{
+                        color: c.foreground,
+                        fontFamily: "Inter_400Regular",
+                        fontSize: 13,
+                        lineHeight: 19,
+                        flex: 1,
+                      }}
+                    >
+                      {step}
                     </Text>
                   </View>
                 ))}

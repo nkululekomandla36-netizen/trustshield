@@ -6,10 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * Four-tier scan verdict. SAFE = looks legitimate; CAUTION = some suspicious indicators; HIGH_RISK = clear scam/phishing/fraud indicators; CRITICAL = HIGH_RISK + credential theft, financial loss, or regulated-entity impersonation with confidence ≥90.
+
+ */
 export type ScanVerdict = (typeof ScanVerdict)[keyof typeof ScanVerdict];
 
 export const ScanVerdict = {
   SAFE: "SAFE",
   CAUTION: "CAUTION",
   HIGH_RISK: "HIGH_RISK",
+  CRITICAL: "CRITICAL",
 } as const;
