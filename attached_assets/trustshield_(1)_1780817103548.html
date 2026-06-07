@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TrustShield AI — Cyber Protection</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #050a06;
+      --bg2:      #0b140d;
+      --bg3:      #0f1e12;
+      --border:   #1a3320;
+      --green:    #00e676;
+      --green2:   #69f0ae;
+      --green-dim:#004d26;
+      --yellow:   #ffd740;
+      --red:      #ff5252;
+      --red-dim:  #4d0000;
+      --text:     #c8e6c9;
+      --text-dim: #4a7a50;
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Syne', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green-dim); border-radius: 2px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid lines background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Glow orb */
+    body::after {
+      content: '';
+      position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,230,118,0.06) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    @keyframes pulse-border {
+      0%,100% { border-color: var(--border); }
+      50%      { border-color: rgba(0,230,118,0.3); }
+    }
+    @keyframes scan-line {
+      from { transform: translateY(-100%); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      to   { transform: translateY(400%); opacity: 0; }
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes flicker {
+      0%,100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: 0.4; } 94% { opacity: 1; }
+    }
+    @keyframes risk-fill { from { width: 0; } }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 860px; margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 28px 0 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .shield-icon {
+      width: 42px; height: 42px;
+      border: 1.5px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: rgba(0,230,118,0.08);
+      animation: flicker 8s infinite;
+      flex-shrink: 0;
+    }
+    .logo-text { font-family: var(--sans); }
+    .logo-text h1 {
+      font-size: 20px; font-weight: 800;
+      color: var(--green); letter-spacing: 0.05em;
+    }
+    .logo-text p {
+      font-size: 10px; letter-spacing: 0.2em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .status-badge {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; letter-spacing: 0.15em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 2s infinite;
+    }
+
+    /* ── API KEY ── */
+    .api-section {
+      margin: 24px 0;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: 2px;
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .api-label {
+      font-size: 10px; letter-spacing: 0.2em;
+      color: var(--text-dim); text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .api-input {
+      flex: 1; min-width: 200px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .api-input::placeholder { color: var(--text-dim); }
+    .api-input:focus { border-color: rgba(0,230,118,0.4); }
+    .api-saved {
+      font-size: 11px; color: var(--green);
+      display: none; align-items: center; gap: 6px;
+    }
+    .api-saved.show { display: flex; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; gap: 0;
+      border: 1px solid var(--border);
+      margin: 24px 0 0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .tab {
+      flex: 1; padding: 13px 10px;
+      background: var(--bg2);
+      border: none; border-right: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px;
+    }
+    .tab:last-child { border-right: none; }
+    .tab:hover { color: var(--text); background: var(--bg3); }
+    .tab.active {
+      background: rgba(0,230,118,0.08);
+      color: var(--green);
+      border-bottom: 2px solid var(--green);
+    }
+    .tab-icon { font-size: 14px; }
+
+    /* ── PANELS ── */
+    .panel { display: none; animation: fadeUp 0.3s ease; }
+    .panel.active { display: block; }
+
+    .panel-inner {
+      border: 1px solid var(--border);
+      border-top: none;
+      background: var(--bg2);
+      padding: 28px 24px;
+    }
+
+    .panel-title {
+      font-family: var(--sans);
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .panel-title span { color: var(--green); }
+
+    /* ── INPUT AREAS ── */
+    .input-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .scan-input {
+      flex: 1; min-width: 200px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .scan-input:focus { border-color: rgba(0,230,118,0.4); box-shadow: 0 0 0 3px rgba(0,230,118,0.05); }
+    .scan-input::placeholder { color: var(--text-dim); font-size: 12px; }
+    textarea.scan-input { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    .btn-scan {
+      background: rgba(0,230,118,0.1);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-scan:hover { background: rgba(0,230,118,0.18); box-shadow: 0 0 16px rgba(0,230,118,0.2); }
+    .btn-scan:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-scan .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(0,230,118,0.3);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .btn-scan.loading .spinner { display: block; }
+    .btn-scan.loading .btn-label { display: none; }
+
+    .hint-text {
+      font-size: 11px; color: var(--text-dim);
+      letter-spacing: 0.05em; line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* ── RESULT BOX ── */
+    .result-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 2px;
+      overflow: hidden;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+    .result-box.show { display: block; }
+
+    .result-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      background: var(--bg3);
+      flex-wrap: wrap; gap: 10px;
+    }
+    .result-label {
+      font-size: 10px; letter-spacing: 0.25em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+
+    /* Risk badge */
+    .risk-badge {
+      font-family: var(--sans);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 4px 14px;
+      border-radius: 1px;
+      text-transform: uppercase;
+    }
+    .risk-safe     { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid var(--green); }
+    .risk-warning  { background: rgba(255,215,64,0.12); color: var(--yellow); border: 1px solid var(--yellow); }
+    .risk-danger   { background: rgba(255,82,82,0.15); color: var(--red); border: 1px solid var(--red); animation: pulse-border 1.5s infinite; }
+
+    /* Risk meter */
+    .risk-meter { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .risk-meter-label {
+      font-size: 10px; letter-spacing: 0.2em;
+      color: var(--text-dim); text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .risk-bar-track {
+      height: 4px; background: var(--bg3);
+      border-radius: 2px; overflow: hidden;
+    }
+    .risk-bar-fill {
+      height: 100%; border-radius: 2px;
+      animation: risk-fill 0.8s ease both;
+      transition: background 0.3s;
+    }
+
+    /* Result body */
+    .result-body { padding: 20px 18px; }
+    .result-section { margin-bottom: 20px; }
+    .result-section:last-child { margin-bottom: 0; }
+    .result-section-title {
+      font-size: 10px; letter-spacing: 0.22em;
+      color: var(--text-dim); text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .result-section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--border);
+    }
+    .result-text {
+      font-size: 13px; line-height: 1.75;
+      color: var(--text);
+    }
+    .result-text ul { padding-left: 18px; }
+    .result-text li { margin-bottom: 6px; }
+
+    /* Threat tags */
+    .threat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .threat-tag {
+      font-size: 10px; letter-spacing: 0.15em;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 1px;
+      text-transform: uppercase;
+    }
+    .threat-tag.danger { border-color: rgba(255,82,82,0.4); color: var(--red); background: rgba(255,82,82,0.05); }
+    .threat-tag.warn   { border-color: rgba(255,215,64,0.4); color: var(--yellow); background: rgba(255,215,64,0.05); }
+    .threat-tag.safe   { border-color: rgba(0,230,118,0.3); color: var(--green); background: rgba(0,230,118,0.05); }
+
+    /* Scan animation overlay */
+    .scanning-overlay {
+      position: relative;
+      overflow: hidden;
+    }
+    .scanning-overlay::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      animation: scan-line 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 0 0;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+    footer span { color: var(--green); }
+
+    /* ── RECENT SCANS ── */
+    .recent-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 28px 0 12px;
+    }
+    .recent-title {
+      font-size: 10px; letter-spacing: 0.22em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .recent-clear {
+      font-size: 10px; letter-spacing: 0.15em;
+      color: var(--text-dim); cursor: pointer;
+      background: none; border: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .recent-clear:hover { color: var(--red); }
+    .recent-list { display: flex; flex-direction: column; gap: 6px; }
+    .recent-item {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: 2px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: fadeUp 0.3s ease;
+      flex-wrap: wrap;
+    }
+    .recent-item-text { font-size: 12px; color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-item-meta { font-size: 10px; color: var(--text-dim); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .dot-safe   { color: var(--green); }
+    .dot-warn   { color: var(--yellow); }
+    .dot-danger { color: var(--red); }
+
+    /* ── AFRICAN SCAM CATEGORY PANEL ── */
+    .africa-panel {
+      margin: 20px 0 0;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .africa-panel-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg3);
+      cursor: pointer;
+      user-select: none;
+    }
+    .africa-panel-header-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .africa-panel-title {
+      font-family: var(--sans);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .africa-badge {
+      background: rgba(0,230,118,0.12);
+      border: 1px solid rgba(0,230,118,0.3);
+      color: var(--green);
+      font-size: 9px; letter-spacing: 0.15em;
+      padding: 2px 8px; border-radius: 1px;
+      text-transform: uppercase;
+    }
+    .africa-toggle {
+      font-size: 10px; color: var(--text-dim);
+      transition: transform 0.2s;
+    }
+    .africa-toggle.open { transform: rotate(180deg); }
+    .africa-body {
+      padding: 16px 18px 18px;
+      display: none;
+    }
+    .africa-body.open { display: block; }
+
+    /* Filter chips */
+    .filter-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 10px; letter-spacing: 0.1em;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .filter-chip:hover { border-color: rgba(0,230,118,0.3); color: var(--text); }
+    .filter-chip.active {
+      border-color: var(--green);
+      background: rgba(0,230,118,0.1);
+      color: var(--green);
+      box-shadow: 0 0 8px rgba(0,230,118,0.15);
+    }
+    .filter-chip.danger-chip.active {
+      border-color: var(--red);
+      background: rgba(255,82,82,0.1);
+      color: var(--red);
+      box-shadow: 0 0 8px rgba(255,82,82,0.15);
+    }
+    .filter-chip.warn-chip.active {
+      border-color: var(--yellow);
+      background: rgba(255,215,64,0.08);
+      color: var(--yellow);
+    }
+    .filter-chip-count {
+      background: rgba(255,255,255,0.08);
+      border-radius: 1px;
+      padding: 1px 5px;
+      font-size: 9px;
+      min-width: 16px;
+      text-align: center;
+    }
+    .filter-chip.active .filter-chip-count {
+      background: rgba(0,230,118,0.2);
+    }
+    .filter-chip.danger-chip.active .filter-chip-count {
+      background: rgba(255,82,82,0.2);
+    }
+
+    /* Alert banner */
+    .alert-banner {
+      padding: 12px 14px;
+      border: 1px solid rgba(255,82,82,0.35);
+      background: rgba(255,82,82,0.07);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+    .alert-banner.show { display: block; }
+    .alert-banner-title {
+      font-size: 10px; letter-spacing: 0.2em;
+      color: var(--red); text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .alert-banner-body {
+      font-size: 12px; color: rgba(255,82,82,0.85);
+      line-height: 1.6;
+    }
+    .alert-banner-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .alert-match-tag {
+      font-size: 10px; letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border: 1px solid rgba(255,82,82,0.4);
+      color: var(--red);
+      border-radius: 1px;
+      text-transform: uppercase;
+      background: rgba(255,82,82,0.08);
+      animation: fadeUp 0.3s ease;
+    }
+
+    /* Active filter indicator */
+    .filter-indicator {
+      font-size: 10px; letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-top: 10px;
+      display: none;
+    }
+    .filter-indicator.show { display: flex; align-items: center; gap: 8px; }
+    .filter-indicator span { color: var(--green); }
+    .filter-clear {
+      background: none; border: none;
+      color: var(--text-dim); font-family: var(--mono);
+      font-size: 10px; letter-spacing: 0.1em;
+      cursor: pointer; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .filter-clear:hover { color: var(--red); }
+
+    /* Category match in result */
+    .matched-categories {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,82,82,0.04);
+      display: none;
+    }
+    .matched-categories.show { display: block; }
+    .matched-cat-label {
+      font-size: 9px; letter-spacing: 0.22em;
+      color: rgba(255,82,82,0.6); text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .matched-cat-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .matched-cat-tag {
+      font-size: 10px; letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border: 1px solid rgba(255,82,82,0.4);
+      color: var(--red); border-radius: 1px;
+      text-transform: uppercase;
+      background: rgba(255,82,82,0.06);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .tab { font-size: 9px; padding: 11px 6px; gap: 5px; }
+      .tab-icon { font-size: 12px; }
+      .panel-inner { padding: 20px 16px; }
+      .filter-chip { font-size: 9px; padding: 5px 9px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="shield-icon">🛡</div>
+      <div class="logo-text">
+        <h1>TRUSTSHIELD</h1>
+        <p>AI Cyber Protection · Africa & Beyond</p>
+      </div>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      Gemini Online
+    </div>
+  </header>
+
+  <!-- API KEY -->
+  <div class="api-section">
+    <span class="api-label">🔑 Gemini API Key</span>
+    <input type="password" class="api-input" id="apiKeyInput"
+      placeholder="Paste your Google Gemini API key here..."
+      oninput="saveKey()" />
+    <div class="api-saved" id="keySaved">✓ Key saved</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('url', this)">
+      <span class="tab-icon">🔗</span> URL Scanner
+    </button>
+    <button class="tab" onclick="switchTab('text', this)">
+      <span class="tab-icon">💬</span> Message Scan
+    </button>
+    <button class="tab" onclick="switchTab('report', this)">
+      <span class="tab-icon">📋</span> Threat Report
+    </button>
+  </div>
+
+  <!-- AFRICAN SCAM CATEGORY PANEL -->
+  <div class="africa-panel">
+    <div class="africa-panel-header" onclick="toggleAfricaPanel()">
+      <div class="africa-panel-header-left">
+        <span style="font-size:16px;">🌍</span>
+        <span class="africa-panel-title">African Scam Categories</span>
+        <span class="africa-badge">14 Types</span>
+      </div>
+      <span class="africa-toggle" id="africaToggle">▼</span>
+    </div>
+    <div class="africa-body" id="africaBody">
+      <p style="font-size:11px;color:var(--text-dim);letter-spacing:0.05em;line-height:1.6;margin-bottom:14px;">
+        Filter scan history by scam type. Detected categories auto-highlight when a scan matches.
+      </p>
+
+      <!-- HIGH RISK -->
+      <div style="font-size:9px;letter-spacing:0.22em;color:rgba(255,82,82,0.6);text-transform:uppercase;margin-bottom:8px;">⬤ High Risk</div>
+      <div class="filter-row" id="filterRow">
+        <button class="filter-chip danger-chip" data-cat="mobile-money" onclick="toggleFilter(this)">
+          💸 Mobile Money Fraud <span class="filter-chip-count" id="cnt-mobile-money">0</span>
+        </button>
+        <button class="filter-chip danger-chip" data-cat="419-advance-fee" onclick="toggleFilter(this)">
+          📩 419 / Advance Fee <span class="filter-chip-count" id="cnt-419-advance-fee">0</span>
+        </button>
+        <button class="filter-chip danger-chip" data-cat="sim-swap" onclick="toggleFilter(this)">
+          📱 SIM Swap <span class="filter-chip-count" id="cnt-sim-swap">0</span>
+        </button>
+        <button class="filter-chip danger-chip" data-cat="crypto-fraud" onclick="toggleFilter(this)">
+          ₿ Crypto Investment Fraud <span class="filter-chip-count" id="cnt-crypto-fraud">0</span>
+        </button>
+        <button class="filter-chip danger-chip" data-cat="bank-impersonation" onclick="toggleFilter(this)">
+          🏦 Bank Impersonation <span class="filter-chip-count" id="cnt-bank-impersonation">0</span>
+        </button>
+      </div>
+
+      <!-- MEDIUM RISK -->
+      <div style="font-size:9px;letter-spacing:0.22em;color:rgba(255,215,64,0.6);text-transform:uppercase;margin-bottom:8px;margin-top:4px;">⬤ Medium Risk</div>
+      <div class="filter-row">
+        <button class="filter-chip warn-chip" data-cat="government-impersonation" onclick="toggleFilter(this)">
+          🏛️ Gov / SASSA / NSFAS <span class="filter-chip-count" id="cnt-government-impersonation">0</span>
+        </button>
+        <button class="filter-chip warn-chip" data-cat="fake-job" onclick="toggleFilter(this)">
+          💼 Fake Job Offer <span class="filter-chip-count" id="cnt-fake-job">0</span>
+        </button>
+        <button class="filter-chip warn-chip" data-cat="lottery-prize" onclick="toggleFilter(this)">
+          🎰 Lottery / Prize Scam <span class="filter-chip-count" id="cnt-lottery-prize">0</span>
+        </button>
+        <button class="filter-chip warn-chip" data-cat="romance-scam" onclick="toggleFilter(this)">
+          💕 Romance Scam <span class="filter-chip-count" id="cnt-romance-scam">0</span>
+        </button>
+        <button class="filter-chip warn-chip" data-cat="whatsapp-hijack" onclick="toggleFilter(this)">
+          💬 WhatsApp Hijack <span class="filter-chip-count" id="cnt-whatsapp-hijack">0</span>
+        </button>
+        <button class="filter-chip warn-chip" data-cat="electricity-scam" onclick="toggleFilter(this)">
+          ⚡ Prepaid Electricity Scam <span class="filter-chip-count" id="cnt-electricity-scam">0</span>
+        </button>
+      </div>
+
+      <!-- LOW RISK -->
+      <div style="font-size:9px;letter-spacing:0.22em;color:rgba(0,230,118,0.5);text-transform:uppercase;margin-bottom:8px;margin-top:4px;">⬤ Watch List</div>
+      <div class="filter-row">
+        <button class="filter-chip" data-cat="online-shopping-fraud" onclick="toggleFilter(this)">
+          🛒 Online Shopping Fraud <span class="filter-chip-count" id="cnt-online-shopping-fraud">0</span>
+        </button>
+        <button class="filter-chip" data-cat="scholarship-scam" onclick="toggleFilter(this)">
+          🎓 Scholarship Scam <span class="filter-chip-count" id="cnt-scholarship-scam">0</span>
+        </button>
+        <button class="filter-chip" data-cat="parcel-delivery" onclick="toggleFilter(this)">
+          📦 Parcel / Delivery Scam <span class="filter-chip-count" id="cnt-parcel-delivery">0</span>
+        </button>
+      </div>
+
+      <div class="filter-indicator" id="filterIndicator">
+        <span>Filtering by: <span id="filterName"></span></span>
+        <button class="filter-clear" onclick="clearFilter()">✕ Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT BANNER (shows when dangerous African category detected) -->
+  <div class="alert-banner" id="alertBanner">
+    <div class="alert-banner-title">⚠ African Scam Pattern Detected</div>
+    <div class="alert-banner-body" id="alertBannerBody"></div>
+    <div class="alert-banner-tags" id="alertBannerTags"></div>
+  </div>
+
+  <!-- ── TAB: URL SCANNER ── -->
+  <div id="panel-url" class="panel active">
+    <div class="panel-inner">
+      <p class="panel-title">🔗 <span>URL / Link</span> Phishing Analyser</p>
+      <p class="hint-text">Paste any suspicious link — TrustShield will check for phishing traps, fake domains, and redirect tricks commonly used to steal your data or money.</p>
+      <div class="input-row">
+        <input type="text" id="urlInput" class="scan-input"
+          placeholder="https://suspicious-link.com/verify-account..."
+          onkeydown="if(event.key==='Enter') scanURL()" />
+        <button class="btn-scan" id="urlBtn" onclick="scanURL()">
+          <div class="spinner"></div>
+          <span class="btn-label">▶ Scan</span>
+        </button>
+      </div>
+      <div id="urlResult" class="result-box"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: MESSAGE SCANNER ── -->
+  <div id="panel-text" class="panel">
+    <div class="panel-inner">
+      <p class="panel-title">💬 <span>Message / Text</span> Scam Scanner</p>
+      <p class="hint-text">Paste any suspicious SMS, WhatsApp message, email, or social post. Gemini will detect lottery scams, impersonation, mobile money fraud, and social engineering tactics.</p>
+      <div class="input-row">
+        <textarea id="textInput" class="scan-input"
+          placeholder="Paste the suspicious message here...&#10;&#10;e.g. 'Congratulations! You have won R50,000. Click here to claim your prize now...'"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+        <button class="btn-scan" id="textBtn" onclick="scanText()">
+          <div class="spinner"></div>
+          <span class="btn-label">▶ Scan Message</span>
+        </button>
+      </div>
+      <div id="textResult" class="result-box"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: THREAT REPORT ── -->
+  <div id="panel-report" class="panel">
+    <div class="panel-inner">
+      <p class="panel-title">📋 Full <span>Threat Report</span></p>
+      <p class="hint-text">Paste anything — a website content, email thread, social media post, or document. TrustShield will generate a full structured cyber threat report with risk score, attack vectors, and recommendations.</p>
+      <div class="input-row">
+        <textarea id="reportInput" class="scan-input" style="min-height:160px;"
+          placeholder="Paste any content for full threat analysis...&#10;&#10;URLs, messages, email bodies, social posts, documents — anything suspicious."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+        <button class="btn-scan" id="reportBtn" onclick="scanReport()">
+          <div class="spinner"></div>
+          <span class="btn-label">▶ Generate Report</span>
+        </button>
+      </div>
+      <div id="reportResult" class="result-box"></div>
+    </div>
+  </div>
+
+  <!-- RECENT SCANS -->
+  <div id="recentSection" style="display:none;">
+    <div class="recent-header">
+      <span class="recent-title">⏱ Recent Scans</span>
+      <button class="recent-clear" onclick="clearHistory()">Clear</button>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </div>
+
+  <footer>
+    Powered by <span>Google Gemini</span> · Built for <span>African users</span> · TrustShield AI &copy; 2025
+  </footer>
+
+</div>
+
+<script>
+  /* ─── AFRICAN SCAM TAXONOMY ──────────────────────── */
+  const AFRICAN_CATS = {
+    'mobile-money':            { label: 'Mobile Money Fraud',       keywords: ['mpesa','m-pesa','ecocash','airtel money','mtn momo','orange money','mobile money','send money','transfer','wallet'], risk: 'danger' },
+    '419-advance-fee':         { label: '419 / Advance Fee',        keywords: ['419','advance fee','inheritance','nigeria','diplomat','funds transfer','next of kin','unclaimed'], risk: 'danger' },
+    'sim-swap':                { label: 'SIM Swap',                 keywords: ['sim swap','sim card','port','network','rica','replace your sim'], risk: 'danger' },
+    'crypto-fraud':            { label: 'Crypto Investment Fraud',  keywords: ['bitcoin','crypto','blockchain','investment','returns','profit','binance','usdt','ethereum','wallet address'], risk: 'danger' },
+    'bank-impersonation':      { label: 'Bank Impersonation',       keywords: ['fnb','absa','standard bank','nedbank','capitec','access bank','zenith','first bank','verify account','otp','pin'], risk: 'danger' },
+    'government-impersonation':{ label: 'Gov / SASSA / NSFAS',     keywords: ['sassa','nsfas','sars','government','grant','social relief','stimulus','department','zra','ura','kra','nra','customs'], risk: 'warn' },
+    'fake-job':                { label: 'Fake Job Offer',           keywords: ['job offer','employment','salary','work from home','remote job','hiring','vacancy','apply now','cv','resume'], risk: 'warn' },
+    'lottery-prize':           { label: 'Lottery / Prize Scam',     keywords: ['winner','prize','lottery','won','congratulations','claim','lucky','draw','selected'], risk: 'warn' },
+    'romance-scam':            { label: 'Romance Scam',             keywords: ['love','heart','relationship','meet','dating','money for flight','visa','stranded','army','soldier','offshore'], risk: 'warn' },
+    'whatsapp-hijack':         { label: 'WhatsApp Hijack',          keywords: ['whatsapp','verification code','otp','6-digit','confirm your number','forward','code'], risk: 'warn' },
+    'electricity-scam':        { label: 'Prepaid Electricity Scam', keywords: ['eskom','electricity','token','prepaid','units','kva','meter','recharge','load shedding'], risk: 'warn' },
+    'online-shopping-fraud':   { label: 'Online Shopping Fraud',    keywords: ['order','delivery','track','package','item','purchase','shop','buy','pay','marketplace'], risk: 'safe' },
+    'scholarship-scam':        { label: 'Scholarship Scam',         keywords: ['scholarship','bursary','study','university','abroad','application','tuition','fund'], risk: 'safe' },
+    'parcel-delivery':         { label: 'Parcel / Delivery Scam',   keywords: ['parcel','courier','dhl','fedex','post office','customs','held','fee','release'], risk: 'safe' },
+  };
+
+  /* ─── STATE ─────────────────────────────────────── */
+  let apiKey       = localStorage.getItem('ts_gemini_key') || '';
+  let history      = JSON.parse(localStorage.getItem('ts_history') || '[]');
+  let activeFilter = null;
+  let catCounts    = JSON.parse(localStorage.getItem('ts_cat_counts') || '{}');
+
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('keySaved').classList.add('show');
+  }
+  updateCatCounts();
+  renderHistory();
+
+  /* ─── API KEY ────────────────────────────────────── */
+  function saveKey() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('ts_gemini_key', apiKey);
+    document.getElementById('keySaved').classList.toggle('show', apiKey.length > 10);
+  }
+
+  /* ─── TABS ───────────────────────────────────────── */
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ─── AFRICA PANEL TOGGLE ────────────────────────── */
+  function toggleAfricaPanel() {
+    const body   = document.getElementById('africaBody');
+    const toggle = document.getElementById('africaToggle');
+    const open   = body.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+  }
+
+  /* ─── FILTER CHIPS ───────────────────────────────── */
+  function toggleFilter(btn) {
+    const cat = btn.dataset.cat;
+    if (activeFilter === cat) {
+      clearFilter();
+      return;
+    }
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = cat;
+    const ind = document.getElementById('filterIndicator');
+    ind.classList.add('show');
+    document.getElementById('filterName').textContent = AFRICAN_CATS[cat]?.label || cat;
+    renderHistory();
+  }
+  function clearFilter() {
+    activeFilter = null;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('filterIndicator').classList.remove('show');
+    renderHistory();
+  }
+
+  /* ─── DETECT AFRICAN CATEGORIES ─────────────────── */
+  function detectAfricanCats(text) {
+    const lower = text.toLowerCase();
+    return Object.entries(AFRICAN_CATS)
+      .filter(([, meta]) => meta.keywords.some(kw => lower.includes(kw)))
+      .map(([key]) => key);
+  }
+
+  /* ─── UPDATE CAT COUNTS ──────────────────────────── */
+  function updateCatCounts() {
+    // Recount from history
+    const counts = {};
+    history.forEach(h => {
+      (h.cats || []).forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+    });
+    catCounts = counts;
+    localStorage.setItem('ts_cat_counts', JSON.stringify(counts));
+    Object.keys(AFRICAN_CATS).forEach(k => {
+      const el = document.getElementById('cnt-' + k);
+      if (el) el.textContent = counts[k] || 0;
+    });
+  }
+
+  /* ─── SHOW ALERT BANNER ──────────────────────────── */
+  function showAlertBanner(matchedCats, riskLevel) {
+    const banner = document.getElementById('alertBanner');
+    const hasDanger = matchedCats.some(c => AFRICAN_CATS[c]?.risk === 'danger');
+    if (!matchedCats.length || riskLevel === 'Safe') {
+      banner.classList.remove('show');
+      return;
+    }
+    const names = matchedCats.map(c => AFRICAN_CATS[c]?.label).filter(Boolean);
+    document.getElementById('alertBannerBody').textContent =
+      `This scan matched ${names.length} known African scam pattern${names.length > 1 ? 's' : ''}.` +
+      (hasDanger ? ' Exercise extreme caution — do not send money or personal details.' : ' Verify before acting.');
+    document.getElementById('alertBannerTags').innerHTML =
+      names.map(n => `<span class="alert-match-tag">⚑ ${n}</span>`).join('');
+    banner.classList.add('show');
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ─── GEMINI CALL ────────────────────────────────── */
+  async function callGemini(prompt) {
+    if (!apiKey) {
+      alert('Please enter your Gemini API key first.');
+      document.getElementById('apiKeyInput').focus();
+      return null;
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1200 }
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
+
+  /* ─── PARSE JSON ─────────────────────────────────── */
+  function parseJSON(raw) {
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error('Could not parse response');
+  }
+
+  /* ─── RISK META ──────────────────────────────────── */
+  function riskMeta(level) {
+    const l = (level || '').toLowerCase();
+    if (l.includes('safe') || l.includes('low'))
+      return { cls: 'risk-safe',    barColor: 'var(--green)',  barW: '18%', dotCls: 'dot-safe',   icon: '✓' };
+    if (l.includes('medium') || l.includes('suspicious') || l.includes('warn'))
+      return { cls: 'risk-warning', barColor: 'var(--yellow)', barW: '55%', dotCls: 'dot-warn',   icon: '⚠' };
+    return   { cls: 'risk-danger',  barColor: 'var(--red)',    barW: '92%', dotCls: 'dot-danger',  icon: '✕' };
+  }
+
+  /* ─── RENDER RESULT ──────────────────────────────── */
+  function renderResult(boxId, data, matchedCats) {
+    const box  = document.getElementById(boxId);
+    const meta = riskMeta(data.risk_level);
+
+    const tags = (data.threat_types || []).map(t => {
+      const tc = t.toLowerCase();
+      const c  = tc.includes('phish') || tc.includes('malware') || tc.includes('fraud') ? 'danger'
+               : tc.includes('suspect') || tc.includes('social') ? 'warn' : 'safe';
+      return `<span class="threat-tag ${c}">${t}</span>`;
+    }).join('');
+
+    // Matched African categories block
+    const matchedHTML = matchedCats && matchedCats.length
+      ? `<div class="matched-categories show">
+          <div class="matched-cat-label">⚑ African Scam Categories Matched</div>
+          <div class="matched-cat-tags">
+            ${matchedCats.map(c => `<span class="matched-cat-tag">🌍 ${AFRICAN_CATS[c]?.label || c}</span>`).join('')}
+          </div>
+        </div>`
+      : '';
+
+    box.innerHTML = `
+      <div class="result-header">
+        <span class="result-label">SCAN RESULT</span>
+        <span class="risk-badge ${meta.cls}">${meta.icon} ${data.risk_level || 'Unknown'}</span>
+      </div>
+      ${matchedHTML}
+      <div class="risk-meter">
+        <div class="risk-meter-label">THREAT LEVEL</div>
+        <div class="risk-bar-track">
+          <div class="risk-bar-fill" style="width:${meta.barW}; background:${meta.barColor};"></div>
+        </div>
+      </div>
+      <div class="result-body">
+        ${data.summary ? `<div class="result-section"><div class="result-section-title">Summary</div><div class="result-text">${data.summary}</div></div>` : ''}
+        ${tags ? `<div class="result-section"><div class="result-section-title">Threat Types</div><div class="threat-tags">${tags}</div></div>` : ''}
+        ${data.red_flags?.length ? `<div class="result-section"><div class="result-section-title">Red Flags Detected</div><div class="result-text"><ul>${data.red_flags.map(f=>`<li>${f}</li>`).join('')}</ul></div></div>` : ''}
+        ${data.what_they_want ? `<div class="result-section"><div class="result-section-title">What The Attacker Wants</div><div class="result-text">${data.what_they_want}</div></div>` : ''}
+        ${data.recommendation ? `<div class="result-section"><div class="result-section-title">What To Do</div><div class="result-text">${data.recommendation}</div></div>` : ''}
+        ${data.verdict ? `<div class="result-section"><div class="result-section-title">Verdict</div><div class="result-text">${data.verdict}</div></div>` : ''}
+      </div>`;
+    box.classList.add('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ─── HISTORY ────────────────────────────────────── */
+  function addHistory(text, riskLevel, cats) {
+    history.unshift({ text: text.slice(0, 80), risk: riskLevel, cats: cats || [], time: new Date().toLocaleTimeString() });
+    if (history.length > 20) history = history.slice(0, 20);
+    localStorage.setItem('ts_history', JSON.stringify(history));
+    updateCatCounts();
+    renderHistory();
+  }
+  function renderHistory() {
+    const sec  = document.getElementById('recentSection');
+    const list = document.getElementById('recentList');
+    let filtered = history;
+    if (activeFilter) filtered = history.filter(h => (h.cats || []).includes(activeFilter));
+    if (!filtered.length) {
+      if (!history.length) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      list.innerHTML = `<div style="font-size:12px;color:var(--text-dim);padding:12px 0;">No scans match this filter yet.</div>`;
+      return;
+    }
+    sec.style.display = 'block';
+    list.innerHTML = filtered.map(h => {
+      const m    = riskMeta(h.risk);
+      const cats = (h.cats || []).slice(0, 2).map(c =>
+        `<span style="font-size:9px;letter-spacing:0.08em;color:var(--text-dim);border:1px solid var(--border);padding:1px 6px;border-radius:1px;text-transform:uppercase;">${AFRICAN_CATS[c]?.label || c}</span>`
+      ).join('');
+      return `<div class="recent-item">
+        <div style="flex:1;min-width:0;">
+          <div class="recent-item-text">${h.text}</div>
+          ${cats ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">${cats}</div>` : ''}
+        </div>
+        <span class="recent-item-meta">
+          <span class="${m.dotCls}">${m.icon} ${h.risk}</span>
+          <span>${h.time}</span>
+        </span>
+      </div>`;
+    }).join('');
+  }
+  function clearHistory() {
+    history = [];
+    catCounts = {};
+    localStorage.removeItem('ts_history');
+    localStorage.removeItem('ts_cat_counts');
+    updateCatCounts();
+    renderHistory();
+  }
+
+  /* ─── LOADING ────────────────────────────────────── */
+  function setLoading(btnId, boxId, on) {
+    const btn = document.getElementById(btnId);
+    const box = document.getElementById(boxId);
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+    if (on) {
+      box.classList.remove('show');
+      document.getElementById('alertBanner').classList.remove('show');
+      btn.closest('.panel-inner').classList.toggle('scanning-overlay', true);
+    } else {
+      btn.closest('.panel-inner').classList.toggle('scanning-overlay', false);
+    }
+  }
+
+  /* ─── AFRICAN SYSTEM PROMPT BLOCK ───────────────── */
+  const AFRICAN_CONTEXT = `
+You are TrustShield AI, a cybersecurity system built specifically to protect African users globally.
+You have deep knowledge of African-specific scams including:
+- Mobile Money fraud: M-Pesa (Kenya/Tanzania), EcoCash (Zimbabwe), Airtel Money, MTN MoMo, Orange Money
+- Government impersonation: SASSA, NSFAS, SARS (South Africa), ZRA (Zambia), URA (Uganda), KRA (Kenya)  
+- 419 / Advance Fee fraud originating from West Africa
+- SIM Swap attacks targeting African mobile banking users
+- Fake job offers targeting high unemployment regions
+- Lottery/prize scams in local languages and currencies (ZAR, ZWL, KES, NGN, GHS)
+- Prepaid electricity token scams (Eskom, ZESCO, TANESCO)
+- WhatsApp account hijacking via OTP theft
+- Crypto investment fraud using African influencer branding
+- Romance scams targeting African diaspora communities`;
+
+  /* ─── URL SCANNER ────────────────────────────────── */
+  async function scanURL() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
+    setLoading('urlBtn', 'urlResult', true);
+    try {
+      const raw = await callGemini(`${AFRICAN_CONTEXT}
+
+Analyse this URL for phishing, scam, or malicious intent: "${url}"
+
+Reply ONLY with a raw JSON object (no markdown, no backticks):
+{
+  "risk_level": "Safe" | "Suspicious" | "Dangerous",
+  "summary": "2-3 sentence plain-language explanation",
+  "threat_types": ["detected threat categories"],
+  "red_flags": ["specific red flags in the URL"],
+  "what_they_want": "What the attacker is trying to steal or achieve",
+  "recommendation": "Clear advice on what the user should do"
+}
+Be specific. Reference actual parts of the URL. If safe, say so clearly.`);
+      const data = parseJSON(raw);
+      const cats = detectAfricanCats(url + ' ' + (data.summary || '') + ' ' + (data.threat_types || []).join(' '));
+      renderResult('urlResult', data, cats);
+      addHistory(url, data.risk_level, cats);
+      showAlertBanner(cats, data.risk_level);
+    } catch (e) { showError('urlResult', e.message); }
+    setLoading('urlBtn', 'urlResult', false);
+  }
+
+  /* ─── TEXT SCANNER ───────────────────────────────── */
+  async function scanText() {
+    const msg = document.getElementById('textInput').value.trim();
+    if (!msg) return;
+    setLoading('textBtn', 'textResult', true);
+    try {
+      const raw = await callGemini(`${AFRICAN_CONTEXT}
+
+Analyse this message for scam, fraud, or social engineering:
+"""
+${msg}
+"""
+
+Reply ONLY with a raw JSON object (no markdown, no backticks):
+{
+  "risk_level": "Safe" | "Suspicious" | "Dangerous",
+  "summary": "2-3 sentence plain-language explanation",
+  "threat_types": ["scam categories detected — use African-specific names where relevant"],
+  "red_flags": ["specific red flags found in the message"],
+  "what_they_want": "What the scammer is trying to get from the victim",
+  "recommendation": "Clear advice on what the user should do"
+}`);
+      const data = parseJSON(raw);
+      const cats = detectAfricanCats(msg + ' ' + (data.summary || '') + ' ' + (data.threat_types || []).join(' '));
+      renderResult('textResult', data, cats);
+      addHistory(msg, data.risk_level, cats);
+      showAlertBanner(cats, data.risk_level);
+    } catch (e) { showError('textResult', e.message); }
+    setLoading('textBtn', 'textResult', false);
+  }
+
+  /* ─── THREAT REPORT ──────────────────────────────── */
+  async function scanReport() {
+    const content = document.getElementById('reportInput').value.trim();
+    if (!content) return;
+    setLoading('reportBtn', 'reportResult', true);
+    try {
+      const raw = await callGemini(`${AFRICAN_CONTEXT}
+
+Generate a full threat report for the following content:
+"""
+${content}
+"""
+
+Reply ONLY with a raw JSON object (no markdown, no backticks):
+{
+  "risk_level": "Safe" | "Suspicious" | "Dangerous",
+  "summary": "Executive summary: 3-4 sentences",
+  "threat_types": ["all detected attack categories — African-specific where applicable"],
+  "red_flags": ["comprehensive list of all red flags and indicators of compromise"],
+  "what_they_want": "Detailed attacker goals and methods",
+  "verdict": "Final verdict with confidence statement",
+  "recommendation": "Step-by-step immediate actions"
+}
+Be comprehensive. This is a full professional threat intelligence report.`);
+      const data = parseJSON(raw);
+      const cats = detectAfricanCats(content + ' ' + (data.summary || '') + ' ' + (data.threat_types || []).join(' '));
+      renderResult('reportResult', data, cats);
+      addHistory(content, data.risk_level, cats);
+      showAlertBanner(cats, data.risk_level);
+    } catch (e) { showError('reportResult', e.message); }
+    setLoading('reportBtn', 'reportResult', false);
+  }
+
+  /* ─── ERROR ──────────────────────────────────────── */
+  function showError(boxId, msg) {
+    const box = document.getElementById(boxId);
+    box.innerHTML = `
+      <div class="result-header">
+        <span class="result-label">ERROR</span>
+        <span class="risk-badge risk-danger">! Failed</span>
+      </div>
+      <div class="result-body">
+        <div class="result-text" style="color:var(--red);">
+          ${msg.includes('key') || msg.includes('401')
+            ? 'Invalid or missing API key. Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--green)">aistudio.google.com</a>'
+            : 'Scan failed: ' + msg}
+        </div>
+      </div>`;
+    box.classList.add('show');
+  }
+</script>
+
+</script>
+</body>
+</html>
