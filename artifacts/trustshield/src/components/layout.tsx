@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, ScanLine, History, Siren, BookOpen } from "lucide-react";
+import { Shield, ScanLine, History, Siren, BookOpen, ClipboardList } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,6 +11,7 @@ export function Layout({ children }: LayoutProps) {
   const navigation = [
     { name: "Scan", href: "/scan", icon: ScanLine },
     { name: "Alerts", href: "/alerts", icon: Siren },
+    { name: "Report", href: "/threat-report", icon: ClipboardList },
     { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "History", href: "/history", icon: History },
   ];

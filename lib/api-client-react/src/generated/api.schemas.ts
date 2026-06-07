@@ -39,6 +39,11 @@ export const ScamCategory = {
   MOBILE_MONEY_SCAM: "MOBILE_MONEY_SCAM",
   GRANT_SCAM: "GRANT_SCAM",
   ADVANCE_FEE_SCAM: "ADVANCE_FEE_SCAM",
+  SIM_SWAP: "SIM_SWAP",
+  WHATSAPP_HIJACK: "WHATSAPP_HIJACK",
+  ELECTRICITY_SCAM: "ELECTRICITY_SCAM",
+  SHOPPING_FRAUD: "SHOPPING_FRAUD",
+  PARCEL_SCAM: "PARCEL_SCAM",
   GENERIC_THREAT: "GENERIC_THREAT",
 } as const;
 
@@ -133,6 +138,31 @@ export interface Report {
   category: ScamCategory;
   content: string;
   createdAt: string;
+}
+
+export interface ThreatReportRequest {
+  /**
+   * @minLength 1
+   * @maxLength 10000
+   */
+  content: string;
+}
+
+export interface ThreatReport {
+  riskLevel: ScanVerdict;
+  /**
+   * @minimum 0
+   * @maximum 100
+   */
+  confidence: number;
+  category: ScamCategory;
+  executiveSummary: string;
+  attackerGoal: string;
+  threatTypes: string[];
+  redFlags: string[];
+  manipulationTactics: string[];
+  verdict: string;
+  immediateActions: string[];
 }
 
 export interface TrendingCategory {

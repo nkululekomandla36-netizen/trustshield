@@ -13,6 +13,11 @@ export type ScamCategory =
   | "MOBILE_MONEY_SCAM"
   | "GRANT_SCAM"
   | "ADVANCE_FEE_SCAM"
+  | "SIM_SWAP"
+  | "WHATSAPP_HIJACK"
+  | "ELECTRICITY_SCAM"
+  | "SHOPPING_FRAUD"
+  | "PARCEL_SCAM"
   | "GENERIC_THREAT";
 
 export type DeliveryType = "LINK" | "MESSAGE";
@@ -34,6 +39,11 @@ export const SCAM_CATEGORIES: readonly ScamCategory[] = [
   "MOBILE_MONEY_SCAM",
   "GRANT_SCAM",
   "ADVANCE_FEE_SCAM",
+  "SIM_SWAP",
+  "WHATSAPP_HIJACK",
+  "ELECTRICITY_SCAM",
+  "SHOPPING_FRAUD",
+  "PARCEL_SCAM",
   "GENERIC_THREAT",
 ] as const;
 
@@ -68,6 +78,11 @@ export const CATEGORY_LABEL: Record<ScamCategory, string> = {
   MOBILE_MONEY_SCAM: "Mobile Money Scam",
   GRANT_SCAM: "Grant Scam",
   ADVANCE_FEE_SCAM: "Advance-Fee Scam",
+  SIM_SWAP: "SIM Swap",
+  WHATSAPP_HIJACK: "WhatsApp Hijack",
+  ELECTRICITY_SCAM: "Electricity Scam",
+  SHOPPING_FRAUD: "Shopping Fraud",
+  PARCEL_SCAM: "Parcel Scam",
   GENERIC_THREAT: "Suspicious",
 };
 
@@ -100,6 +115,16 @@ export const CATEGORY_DESCRIPTION: Record<ScamCategory, string> = {
     "Fake government grant or bursary messages (SASSA, NSFAS) asking for fees or banking details to 'release' funds.",
   ADVANCE_FEE_SCAM:
     "Advance-fee (419) fraud — inheritance, lottery, or fund-release schemes that require an upfront payment.",
+  SIM_SWAP:
+    "SIM swap attacks — scammers port your number to a new SIM to intercept your OTPs and take over mobile banking.",
+  WHATSAPP_HIJACK:
+    "WhatsApp account takeover via OTP theft — scammers request a 6-digit code to hijack your account.",
+  ELECTRICITY_SCAM:
+    "Fake prepaid electricity token scams (Eskom, ZESCO, TANESCO) or load-shedding related fraud.",
+  SHOPPING_FRAUD:
+    "Online shopping scams — fake listings, payment-then-no-delivery, or counterfeit goods.",
+  PARCEL_SCAM:
+    "Fake parcel/courier notifications (DHL, FedEx, Post Office) demanding a customs or release fee.",
   GENERIC_THREAT:
     "Suspicious content that doesn't match a specific scam pattern.",
 };
@@ -225,6 +250,41 @@ export const CATEGORY_KEYWORDS: Record<ScamCategory, readonly string[]> = {
     "pay a small fee to release your funds",
     "transfer fee to claim your",
     "unclaimed inheritance waiting for you",
+  ],
+  SIM_SWAP: [
+    "your sim card will be deactivated",
+    "rica your sim to avoid disconnection",
+    "port your number to keep service",
+    "your number will be ported unless",
+    "verify your sim to avoid suspension",
+  ],
+  WHATSAPP_HIJACK: [
+    "forward me the 6 digit code",
+    "send me the verification code you just received",
+    "whatsapp sent you a code please share it",
+    "i accidentally sent the otp to your number",
+    "confirm your whatsapp with the code",
+  ],
+  ELECTRICITY_SCAM: [
+    "free electricity tokens for load shedding",
+    "your eskom prepaid meter needs updating",
+    "claim your free electricity units now",
+    "municipal electricity rebate available",
+    "recharge your meter with this token",
+  ],
+  SHOPPING_FRAUD: [
+    "pay now and we will deliver tomorrow",
+    "transfer to reserve the item",
+    "buy now before stock runs out pay first",
+    "item available send payment to secure",
+    "deposit required to hold your order",
+  ],
+  PARCEL_SCAM: [
+    "your parcel is being held at customs",
+    "pay a release fee for your package",
+    "your dhl package requires payment to deliver",
+    "customs clearance fee for your shipment",
+    "your post office parcel awaits collection fee",
   ],
   GENERIC_THREAT: [
     "urgent action required within 24 hours",

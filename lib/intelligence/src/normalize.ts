@@ -138,6 +138,59 @@ export function normalizeCategory(value: string): ScamCategory {
 
   if (t.includes("imperson")) return "IMPERSONATION";
 
+  if (
+    t.includes("sim swap") ||
+    t.includes("sim_swap") ||
+    t.includes("rica your sim") ||
+    t.includes("port your number") ||
+    t.includes("replace your sim") ||
+    t.includes("sim card deactivat")
+  )
+    return "SIM_SWAP";
+
+  if (
+    t.includes("whatsapp hijack") ||
+    t.includes("whatsapp_hijack") ||
+    t.includes("whatsapp code") ||
+    t.includes("forward the code") ||
+    t.includes("6-digit code") ||
+    t.includes("6 digit code")
+  )
+    return "WHATSAPP_HIJACK";
+
+  if (
+    t.includes("eskom") ||
+    t.includes("prepaid electricit") ||
+    t.includes("electricity token") ||
+    t.includes("electricity scam") ||
+    t.includes("electricity_scam") ||
+    t.includes("load shedding") ||
+    t.includes("zesco") ||
+    t.includes("tanesco")
+  )
+    return "ELECTRICITY_SCAM";
+
+  if (
+    t.includes("shopping fraud") ||
+    t.includes("shopping_fraud") ||
+    t.includes("online shopping scam") ||
+    t.includes("fake listing") ||
+    t.includes("pay first and")
+  )
+    return "SHOPPING_FRAUD";
+
+  if (
+    t.includes("parcel scam") ||
+    t.includes("parcel_scam") ||
+    t.includes("courier scam") ||
+    t.includes("customs fee") ||
+    t.includes("customs clearance fee") ||
+    t.includes("package held at") ||
+    t.includes("dhl fee") ||
+    t.includes("fedex fee")
+  )
+    return "PARCEL_SCAM";
+
   return "GENERIC_THREAT";
 }
 

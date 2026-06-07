@@ -133,6 +133,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/Report"
 
+  /threat-report:
+    post:
+      operationId: createThreatReport
+      tags: [scan]
+      summary: Generate a full structured threat intelligence report
+      description: Analyzes any content (URL, message, email, document) and returns a comprehensive threat report with executive summary, red flags, attacker goals, and step-by-step actions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreatReportRequest"
+      responses:
+        "200":
+          description: Threat intelligence report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreatReport"
+
   /intel/feed:
     get:
       operationId: getIntelFeed
@@ -191,6 +211,11 @@ components:
         - MOBILE_MONEY_SCAM
         - GRANT_SCAM
         - ADVANCE_FEE_SCAM
+        - SIM_SWAP
+        - WHATSAPP_HIJACK
+        - ELECTRICITY_SCAM
+        - SHOPPING_FRAUD
+        - PARCEL_SCAM
         - GENERIC_THREAT
       description: What KIND of scam this is. Independent of delivery channel.
 
@@ -343,6 +368,61 @@ components:
         - category
         - content
         - createdAt
+
+    ThreatReportRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+        - content
+
+    ThreatReport:
+      type: object
+      properties:
+        riskLevel:
+          $ref: "#/components/schemas/ScanVerdict"
+        confidence:
+          type: integer
+          minimum: 0
+          maximum: 100
+        category:
+          $ref: "#/components/schemas/ScamCategory"
+        executiveSummary:
+          type: string
+        attackerGoal:
+          type: string
+        threatTypes:
+          type: array
+          items:
+            type: string
+        redFlags:
+          type: array
+          items:
+            type: string
+        manipulationTactics:
+          type: array
+          items:
+            type: string
+        verdict:
+          type: string
+        immediateActions:
+          type: array
+          items:
+            type: string
+      required:
+        - riskLevel
+        - confidence
+        - category
+        - executiveSummary
+        - attackerGoal
+        - threatTypes
+        - redFlags
+        - manipulationTactics
+        - verdict
+        - immediateActions
 
     TrendingCategory:
       type: object

@@ -22,4 +22,6 @@ export * from "./scan";
 export * from "./scanRequest";
 export * from "./scanResponse";
 export * from "./scanVerdict";
+export * from "./threatReport";
+export * from "./threatReportRequest";
 export * from "./trendingCategory";

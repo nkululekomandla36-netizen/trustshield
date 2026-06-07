@@ -27,6 +27,8 @@ import type {
   Scan,
   ScanRequest,
   ScanResponse,
+  ThreatReport,
+  ThreatReportRequest,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -637,6 +639,93 @@ export const useCreateReport = <
   TContext
 > => {
   return useMutation(getCreateReportMutationOptions(options));
+};
+
+/**
+ * Analyzes any content (URL, message, email, document) and returns a comprehensive threat report with executive summary, red flags, attacker goals, and step-by-step actions.
+ * @summary Generate a full structured threat intelligence report
+ */
+export const getCreateThreatReportUrl = () => {
+  return `/api/threat-report`;
+};
+
+export const createThreatReport = async (
+  threatReportRequest: ThreatReportRequest,
+  options?: RequestInit,
+): Promise<ThreatReport> => {
+  return customFetch<ThreatReport>(getCreateThreatReportUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(threatReportRequest),
+  });
+};
+
+export const getCreateThreatReportMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createThreatReport>>,
+    TError,
+    { data: BodyType<ThreatReportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createThreatReport>>,
+  TError,
+  { data: BodyType<ThreatReportRequest> },
+  TContext
+> => {
+  const mutationKey = ["createThreatReport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createThreatReport>>,
+    { data: BodyType<ThreatReportRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createThreatReport(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateThreatReportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createThreatReport>>
+>;
+export type CreateThreatReportMutationBody = BodyType<ThreatReportRequest>;
+export type CreateThreatReportMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate a full structured threat intelligence report
+ */
+export const useCreateThreatReport = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createThreatReport>>,
+    TError,
+    { data: BodyType<ThreatReportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createThreatReport>>,
+  TError,
+  { data: BodyType<ThreatReportRequest> },
+  TContext
+> => {
+  return useMutation(getCreateThreatReportMutationOptions(options));
 };
 
 /**

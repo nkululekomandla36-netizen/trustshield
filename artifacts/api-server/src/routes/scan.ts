@@ -79,6 +79,11 @@ Category guidance — pick the SINGLE best match. You MUST return one of these e
 - MOBILE_MONEY_SCAM: mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo) — fake reversals, "I sent money by mistake", PIN/agent requests, wrong-number transfers
 - GRANT_SCAM: fake government grant or bursary messages (SASSA, NSFAS) asking for a fee or banking details to release funds
 - ADVANCE_FEE_SCAM: advance-fee / 419 fraud — inheritance, lottery, next-of-kin, or fund-release schemes requiring an upfront "clearance"/"transfer" fee
+- SIM_SWAP: SIM swap attacks — porting a number to a new SIM to intercept OTPs and take over mobile banking
+- WHATSAPP_HIJACK: WhatsApp account takeover via OTP theft — asking the victim to forward a 6-digit code
+- ELECTRICITY_SCAM: fake prepaid electricity tokens (Eskom, ZESCO, TANESCO) or load-shedding-related fraud
+- SHOPPING_FRAUD: fake online listings, pay-then-no-delivery, or deposit-to-reserve scams
+- PARCEL_SCAM: fake parcel/courier notifications (DHL, FedEx, Post Office) demanding a customs or release fee
 - GENERIC_THREAT: suspicious but doesn't fit above categories, or content is SAFE
 
 Manipulation tactics — prefer terms from this vocabulary when applicable, but free-form is allowed: ${TACTIC_VOCAB.join(", ")}.
@@ -99,7 +104,7 @@ Look for: lookalike domains, suspicious TLDs, URL shorteners hiding destinations
 ${content}
 """
 
-Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, fake brand-partnership offers, fake Meta/Google/Apple/bank support, AI-impersonation patterns (cloned voice, "this is your son", "new number"), impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies. Be especially alert to African-context scams: mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo — fake reversals, "I sent money by mistake", PIN requests), fake government grant/bursary messages (SASSA, NSFAS) demanding fees, and advance-fee / 419 fraud (inheritance, next-of-kin, fund-release schemes requiring an upfront fee).`;
+Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, fake brand-partnership offers, fake Meta/Google/Apple/bank support, AI-impersonation patterns (cloned voice, "this is your son", "new number"), impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies. Be especially alert to African-context scams: mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo — fake reversals, "I sent money by mistake", PIN requests), fake government grant/bursary messages (SASSA, NSFAS) demanding fees, advance-fee / 419 fraud (inheritance, next-of-kin, fund-release schemes requiring an upfront fee), SIM swap attacks (port your number/replace your SIM), WhatsApp OTP hijacking (forward me the 6-digit code), fake electricity token scams (Eskom, ZESCO), online shopping deposit fraud, and fake parcel/customs fee demands (DHL, Post Office).`;
 }
 
 function clampStrArr(value: unknown, max: number): string[] {

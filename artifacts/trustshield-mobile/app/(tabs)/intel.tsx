@@ -38,6 +38,11 @@ const CATEGORY_ICON: Record<ScamCategory, IconName> = {
   MOBILE_MONEY_SCAM: "smartphone",
   GRANT_SCAM: "award",
   ADVANCE_FEE_SCAM: "dollar-sign",
+  SIM_SWAP: "refresh-cw",
+  WHATSAPP_HIJACK: "message-circle",
+  ELECTRICITY_SCAM: "zap",
+  SHOPPING_FRAUD: "shopping-cart",
+  PARCEL_SCAM: "package",
   GENERIC_THREAT: "alert-triangle",
 };
 

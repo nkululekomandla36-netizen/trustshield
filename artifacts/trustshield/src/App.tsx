@@ -11,6 +11,7 @@ import ScanPage from "@/pages/scan";
 import HistoryPage from "@/pages/history";
 import AlertsPage from "@/pages/alerts";
 import LearnPage from "@/pages/learn";
+import ThreatReportPage from "@/pages/threat-report";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ function Router() {
         </Route>
         <Route path="/scan" component={ScanPage} />
         <Route path="/alerts" component={AlertsPage} />
+        <Route path="/threat-report" component={ThreatReportPage} />
         <Route path="/learn" component={LearnPage} />
         <Route path="/history" component={HistoryPage} />
         <Route component={NotFound} />

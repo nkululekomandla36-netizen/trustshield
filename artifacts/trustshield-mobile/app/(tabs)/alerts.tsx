@@ -129,6 +129,41 @@ const CURATED_ALERTS: CuratedAlert[] = [
       "Messages promising a large inheritance or lottery payout if you first pay a small 'clearance' or 'transfer' fee.",
     risk: "HIGH",
   },
+  {
+    category: "SIM_SWAP",
+    title: "SIM Swap Attack",
+    description:
+      "Scammers impersonate you at a network store to port your number to a new SIM, then intercept your bank OTPs.",
+    risk: "HIGH",
+  },
+  {
+    category: "WHATSAPP_HIJACK",
+    title: "WhatsApp OTP Hijack",
+    description:
+      "Someone asks you to 'forward the 6-digit code' WhatsApp just sent you — this hands over full control of your account.",
+    risk: "HIGH",
+  },
+  {
+    category: "ELECTRICITY_SCAM",
+    title: "Fake Eskom Electricity Tokens",
+    description:
+      "Messages selling free or discounted electricity tokens, often exploiting load-shedding frustration to steal payment.",
+    risk: "MEDIUM",
+  },
+  {
+    category: "SHOPPING_FRAUD",
+    title: "Online Shopping Deposit Scam",
+    description:
+      "Fake sellers on Facebook Marketplace or Gumtree ask for a deposit to 'hold' an item, then disappear.",
+    risk: "MEDIUM",
+  },
+  {
+    category: "PARCEL_SCAM",
+    title: "Fake DHL / Post Office Fee",
+    description:
+      "A message claims your parcel is held at customs and demands a small 'clearance fee' before delivery.",
+    risk: "MEDIUM",
+  },
 ];
 
 export default function AlertsScreen() {

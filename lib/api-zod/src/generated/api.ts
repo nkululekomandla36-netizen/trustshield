@@ -56,6 +56,11 @@ export const CreateScanResponse = zod
         "MOBILE_MONEY_SCAM",
         "GRANT_SCAM",
         "ADVANCE_FEE_SCAM",
+        "SIM_SWAP",
+        "WHATSAPP_HIJACK",
+        "ELECTRICITY_SCAM",
+        "SHOPPING_FRAUD",
+        "PARCEL_SCAM",
         "GENERIC_THREAT",
       ])
       .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -145,6 +150,11 @@ export const GetScanHistoryResponseItem = zod.object({
       "MOBILE_MONEY_SCAM",
       "GRANT_SCAM",
       "ADVANCE_FEE_SCAM",
+      "SIM_SWAP",
+      "WHATSAPP_HIJACK",
+      "ELECTRICITY_SCAM",
+      "SHOPPING_FRAUD",
+      "PARCEL_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -212,6 +222,11 @@ export const GetReportsResponseItem = zod.object({
       "MOBILE_MONEY_SCAM",
       "GRANT_SCAM",
       "ADVANCE_FEE_SCAM",
+      "SIM_SWAP",
+      "WHATSAPP_HIJACK",
+      "ELECTRICITY_SCAM",
+      "SHOPPING_FRAUD",
+      "PARCEL_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -247,6 +262,11 @@ export const CreateReportBody = zod.object({
       "MOBILE_MONEY_SCAM",
       "GRANT_SCAM",
       "ADVANCE_FEE_SCAM",
+      "SIM_SWAP",
+      "WHATSAPP_HIJACK",
+      "ELECTRICITY_SCAM",
+      "SHOPPING_FRAUD",
+      "PARCEL_SCAM",
       "GENERIC_THREAT",
     ])
     .optional()
@@ -277,11 +297,72 @@ export const CreateReportResponse = zod.object({
       "MOBILE_MONEY_SCAM",
       "GRANT_SCAM",
       "ADVANCE_FEE_SCAM",
+      "SIM_SWAP",
+      "WHATSAPP_HIJACK",
+      "ELECTRICITY_SCAM",
+      "SHOPPING_FRAUD",
+      "PARCEL_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
   content: zod.string(),
   createdAt: zod.coerce.date(),
+});
+
+/**
+ * Analyzes any content (URL, message, email, document) and returns a comprehensive threat report with executive summary, red flags, attacker goals, and step-by-step actions.
+ * @summary Generate a full structured threat intelligence report
+ */
+export const createThreatReportBodyContentMax = 10000;
+
+export const CreateThreatReportBody = zod.object({
+  content: zod.string().min(1).max(createThreatReportBodyContentMax),
+});
+
+export const createThreatReportResponseConfidenceMin = 0;
+export const createThreatReportResponseConfidenceMax = 100;
+
+export const CreateThreatReportResponse = zod.object({
+  riskLevel: zod
+    .enum(["SAFE", "CAUTION", "HIGH_RISK", "CRITICAL"])
+    .describe(
+      "Four-tier scan verdict. SAFE = looks legitimate; CAUTION = some suspicious indicators; HIGH_RISK = clear scam\/phishing\/fraud indicators; CRITICAL = HIGH_RISK + credential theft, financial loss, or regulated-entity impersonation with confidence ≥90.\n",
+    ),
+  confidence: zod
+    .number()
+    .min(createThreatReportResponseConfidenceMin)
+    .max(createThreatReportResponseConfidenceMax),
+  category: zod
+    .enum([
+      "PHISHING",
+      "FRAUD",
+      "IMPERSONATION",
+      "JOB_SCAM",
+      "OTP_SCAM",
+      "FAKE_SUPPORT",
+      "BUSINESS_PARTNERSHIP",
+      "CRYPTO_SCAM",
+      "ROMANCE_SCAM",
+      "GIVEAWAY_SCAM",
+      "AI_IMPERSONATION",
+      "MOBILE_MONEY_SCAM",
+      "GRANT_SCAM",
+      "ADVANCE_FEE_SCAM",
+      "SIM_SWAP",
+      "WHATSAPP_HIJACK",
+      "ELECTRICITY_SCAM",
+      "SHOPPING_FRAUD",
+      "PARCEL_SCAM",
+      "GENERIC_THREAT",
+    ])
+    .describe("What KIND of scam this is. Independent of delivery channel."),
+  executiveSummary: zod.string(),
+  attackerGoal: zod.string(),
+  threatTypes: zod.array(zod.string()),
+  redFlags: zod.array(zod.string()),
+  manipulationTactics: zod.array(zod.string()),
+  verdict: zod.string(),
+  immediateActions: zod.array(zod.string()),
 });
 
 /**
@@ -309,6 +390,11 @@ export const GetIntelFeedResponse = zod.object({
           "MOBILE_MONEY_SCAM",
           "GRANT_SCAM",
           "ADVANCE_FEE_SCAM",
+          "SIM_SWAP",
+          "WHATSAPP_HIJACK",
+          "ELECTRICITY_SCAM",
+          "SHOPPING_FRAUD",
+          "PARCEL_SCAM",
           "GENERIC_THREAT",
         ])
         .describe(
@@ -351,6 +437,11 @@ export const GetIntelRisingResponse = zod.object({
           "MOBILE_MONEY_SCAM",
           "GRANT_SCAM",
           "ADVANCE_FEE_SCAM",
+          "SIM_SWAP",
+          "WHATSAPP_HIJACK",
+          "ELECTRICITY_SCAM",
+          "SHOPPING_FRAUD",
+          "PARCEL_SCAM",
           "GENERIC_THREAT",
         ])
         .describe(
