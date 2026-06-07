@@ -35,6 +35,9 @@ const CATEGORY_ICON: Record<ScamCategory, IconName> = {
   ROMANCE_SCAM: "heart",
   GIVEAWAY_SCAM: "gift",
   AI_IMPERSONATION: "cpu",
+  MOBILE_MONEY_SCAM: "smartphone",
+  GRANT_SCAM: "award",
+  ADVANCE_FEE_SCAM: "dollar-sign",
   GENERIC_THREAT: "alert-triangle",
 };
 

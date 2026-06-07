@@ -53,6 +53,9 @@ export const CreateScanResponse = zod
         "ROMANCE_SCAM",
         "GIVEAWAY_SCAM",
         "AI_IMPERSONATION",
+        "MOBILE_MONEY_SCAM",
+        "GRANT_SCAM",
+        "ADVANCE_FEE_SCAM",
         "GENERIC_THREAT",
       ])
       .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -139,6 +142,9 @@ export const GetScanHistoryResponseItem = zod.object({
       "ROMANCE_SCAM",
       "GIVEAWAY_SCAM",
       "AI_IMPERSONATION",
+      "MOBILE_MONEY_SCAM",
+      "GRANT_SCAM",
+      "ADVANCE_FEE_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -203,6 +209,9 @@ export const GetReportsResponseItem = zod.object({
       "ROMANCE_SCAM",
       "GIVEAWAY_SCAM",
       "AI_IMPERSONATION",
+      "MOBILE_MONEY_SCAM",
+      "GRANT_SCAM",
+      "ADVANCE_FEE_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -235,6 +244,9 @@ export const CreateReportBody = zod.object({
       "ROMANCE_SCAM",
       "GIVEAWAY_SCAM",
       "AI_IMPERSONATION",
+      "MOBILE_MONEY_SCAM",
+      "GRANT_SCAM",
+      "ADVANCE_FEE_SCAM",
       "GENERIC_THREAT",
     ])
     .optional()
@@ -262,6 +274,9 @@ export const CreateReportResponse = zod.object({
       "ROMANCE_SCAM",
       "GIVEAWAY_SCAM",
       "AI_IMPERSONATION",
+      "MOBILE_MONEY_SCAM",
+      "GRANT_SCAM",
+      "ADVANCE_FEE_SCAM",
       "GENERIC_THREAT",
     ])
     .describe("What KIND of scam this is. Independent of delivery channel."),
@@ -291,6 +306,9 @@ export const GetIntelFeedResponse = zod.object({
           "ROMANCE_SCAM",
           "GIVEAWAY_SCAM",
           "AI_IMPERSONATION",
+          "MOBILE_MONEY_SCAM",
+          "GRANT_SCAM",
+          "ADVANCE_FEE_SCAM",
           "GENERIC_THREAT",
         ])
         .describe(
@@ -330,6 +348,9 @@ export const GetIntelRisingResponse = zod.object({
           "ROMANCE_SCAM",
           "GIVEAWAY_SCAM",
           "AI_IMPERSONATION",
+          "MOBILE_MONEY_SCAM",
+          "GRANT_SCAM",
+          "ADVANCE_FEE_SCAM",
           "GENERIC_THREAT",
         ])
         .describe(

@@ -10,6 +10,9 @@ export type ScamCategory =
   | "ROMANCE_SCAM"
   | "GIVEAWAY_SCAM"
   | "AI_IMPERSONATION"
+  | "MOBILE_MONEY_SCAM"
+  | "GRANT_SCAM"
+  | "ADVANCE_FEE_SCAM"
   | "GENERIC_THREAT";
 
 export type DeliveryType = "LINK" | "MESSAGE";
@@ -28,6 +31,9 @@ export const SCAM_CATEGORIES: readonly ScamCategory[] = [
   "ROMANCE_SCAM",
   "GIVEAWAY_SCAM",
   "AI_IMPERSONATION",
+  "MOBILE_MONEY_SCAM",
+  "GRANT_SCAM",
+  "ADVANCE_FEE_SCAM",
   "GENERIC_THREAT",
 ] as const;
 
@@ -59,6 +65,9 @@ export const CATEGORY_LABEL: Record<ScamCategory, string> = {
   ROMANCE_SCAM: "Romance Scam",
   GIVEAWAY_SCAM: "Giveaway Scam",
   AI_IMPERSONATION: "AI Impersonation",
+  MOBILE_MONEY_SCAM: "Mobile Money Scam",
+  GRANT_SCAM: "Grant Scam",
+  ADVANCE_FEE_SCAM: "Advance-Fee Scam",
   GENERIC_THREAT: "Suspicious",
 };
 
@@ -85,6 +94,12 @@ export const CATEGORY_DESCRIPTION: Record<ScamCategory, string> = {
     "Fake prizes, lotteries, or 'you've won' messages asking for fees or details.",
   AI_IMPERSONATION:
     "Cloned voices, deepfake videos, or AI-generated messages pretending to be someone you know.",
+  MOBILE_MONEY_SCAM:
+    "Mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo) — fake reversals, PIN requests, or wrong-number transfers.",
+  GRANT_SCAM:
+    "Fake government grant or bursary messages (SASSA, NSFAS) asking for fees or banking details to 'release' funds.",
+  ADVANCE_FEE_SCAM:
+    "Advance-fee (419) fraud — inheritance, lottery, or fund-release schemes that require an upfront payment.",
   GENERIC_THREAT:
     "Suspicious content that doesn't match a specific scam pattern.",
 };
@@ -189,6 +204,27 @@ export const CATEGORY_KEYWORDS: Record<ScamCategory, readonly string[]> = {
     "i lost my phone this is my new number",
     "ceo here send the wire",
     "voice message from a family member asking",
+  ],
+  MOBILE_MONEY_SCAM: [
+    "i sent money to your account by mistake",
+    "please reverse the payment i sent",
+    "confirm your mpesa pin to receive",
+    "your ecocash account has been suspended",
+    "send the airtime to this number",
+  ],
+  GRANT_SCAM: [
+    "your sassa grant has been approved",
+    "claim your nsfas allowance now",
+    "pay a fee to release your grant",
+    "update your sassa banking details",
+    "your bursary application requires payment",
+  ],
+  ADVANCE_FEE_SCAM: [
+    "pay a clearance fee to receive",
+    "you are the next of kin",
+    "pay a small fee to release your funds",
+    "transfer fee to claim your",
+    "unclaimed inheritance waiting for you",
   ],
   GENERIC_THREAT: [
     "urgent action required within 24 hours",

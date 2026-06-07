@@ -8,12 +8,15 @@ import type { ScamCategory, DeliveryType, ScanVerdict } from "./taxonomy";
  * Falls back to GENERIC_THREAT when nothing matches.
  *
  * First-match-wins precedence (top to bottom):
- *   phishing → fraud → job → otp → fake_support → business_partnership →
- *   crypto → romance → giveaway → ai_impersonation → impersonation →
- *   generic_threat
+ *   phishing → mobile_money → grant → advance_fee → fraud → job → otp →
+ *   fake_support → business_partnership → crypto → romance → giveaway →
+ *   ai_impersonation → impersonation → generic_threat
  *
- * The more specific buckets (fake_support, ai_impersonation) are matched
- * before the generic "impersonation" bucket so an AI returning
+ * The African-context buckets (mobile_money, grant, advance_fee) are matched
+ * before the generic "fraud" bucket so an AI returning "mobile money fraud",
+ * "grant fraud", or "419 fraud" lands in the specific bucket, not FRAUD.
+ * Likewise the more specific buckets (fake_support, ai_impersonation) are
+ * matched before the generic "impersonation" bucket so an AI returning
  * "fake meta support" or "ai voice clone" lands in the right place.
  *
  * Use this on UNTRUSTED inputs (AI responses, legacy DB rows, external feeds).
@@ -23,6 +26,44 @@ export function normalizeCategory(value: string): ScamCategory {
   const t = String(value ?? "").toLowerCase();
 
   if (t.includes("phish")) return "PHISHING";
+
+  if (
+    t.includes("m-pesa") ||
+    t.includes("mpesa") ||
+    t.includes("ecocash") ||
+    t.includes("airtel money") ||
+    t.includes("airtelmoney") ||
+    t.includes("mobile money") ||
+    t.includes("mobile-money") ||
+    t.includes("mobile_money") ||
+    t.includes("momo")
+  )
+    return "MOBILE_MONEY_SCAM";
+
+  if (
+    t.includes("sassa") ||
+    t.includes("nsfas") ||
+    t.includes("social grant") ||
+    t.includes("government grant") ||
+    t.includes("grant scam") ||
+    t.includes("grant_scam") ||
+    t.includes("grant fraud") ||
+    t.includes("bursary") ||
+    t.includes("relief fund")
+  )
+    return "GRANT_SCAM";
+
+  if (
+    t.includes("419") ||
+    t.includes("advance fee") ||
+    t.includes("advance-fee") ||
+    t.includes("advance_fee") ||
+    t.includes("next of kin") ||
+    t.includes("inheritance") ||
+    t.includes("unclaimed funds")
+  )
+    return "ADVANCE_FEE_SCAM";
+
   if (t.includes("fraud")) return "FRAUD";
   if (t.includes("job") || t.includes("work from home") || t.includes("employment"))
     return "JOB_SCAM";

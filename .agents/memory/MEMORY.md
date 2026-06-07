@@ -1,0 +1,1 @@
+- [African scam taxonomy & normalizer precedence](african-scam-taxonomy.md) — MOBILE_MONEY/GRANT/ADVANCE_FEE must match before generic FRAUD in normalizeCategory; multi-surface checklist for adding a ScamCategory.

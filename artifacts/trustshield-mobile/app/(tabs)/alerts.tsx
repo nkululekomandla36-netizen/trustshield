@@ -108,6 +108,27 @@ const CURATED_ALERTS: CuratedAlert[] = [
       "Texts pretending to be a family member from a new phone asking you to transfer money urgently.",
     risk: "HIGH",
   },
+  {
+    category: "MOBILE_MONEY_SCAM",
+    title: "EcoCash / M-Pesa Reversal Scam",
+    description:
+      "A message claiming money was sent to you by mistake, asking you to 'reverse' it or share your mobile money PIN.",
+    risk: "HIGH",
+  },
+  {
+    category: "GRANT_SCAM",
+    title: "Fake SASSA / NSFAS Approval",
+    description:
+      "Texts saying your SASSA grant or NSFAS allowance is approved, asking for a fee or your banking details to release it.",
+    risk: "HIGH",
+  },
+  {
+    category: "ADVANCE_FEE_SCAM",
+    title: "419 Inheritance / Funds Release",
+    description:
+      "Messages promising a large inheritance or lottery payout if you first pay a small 'clearance' or 'transfer' fee.",
+    risk: "HIGH",
+  },
 ];
 
 export default function AlertsScreen() {

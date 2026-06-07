@@ -188,6 +188,9 @@ components:
         - ROMANCE_SCAM
         - GIVEAWAY_SCAM
         - AI_IMPERSONATION
+        - MOBILE_MONEY_SCAM
+        - GRANT_SCAM
+        - ADVANCE_FEE_SCAM
         - GENERIC_THREAT
       description: What KIND of scam this is. Independent of delivery channel.
 

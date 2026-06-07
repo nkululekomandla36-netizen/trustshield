@@ -76,6 +76,9 @@ Category guidance — pick the SINGLE best match. You MUST return one of these e
 - ROMANCE_SCAM: online relationship building leading to money/gift requests
 - GIVEAWAY_SCAM: fake prize, lottery, sweepstakes, or "you've won" messages
 - AI_IMPERSONATION: cloned voices, deepfakes, or AI-generated messages pretending to be someone known to the user
+- MOBILE_MONEY_SCAM: mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo) — fake reversals, "I sent money by mistake", PIN/agent requests, wrong-number transfers
+- GRANT_SCAM: fake government grant or bursary messages (SASSA, NSFAS) asking for a fee or banking details to release funds
+- ADVANCE_FEE_SCAM: advance-fee / 419 fraud — inheritance, lottery, next-of-kin, or fund-release schemes requiring an upfront "clearance"/"transfer" fee
 - GENERIC_THREAT: suspicious but doesn't fit above categories, or content is SAFE
 
 Manipulation tactics — prefer terms from this vocabulary when applicable, but free-form is allowed: ${TACTIC_VOCAB.join(", ")}.
@@ -96,7 +99,7 @@ Look for: lookalike domains, suspicious TLDs, URL shorteners hiding destinations
 ${content}
 """
 
-Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, fake brand-partnership offers, fake Meta/Google/Apple/bank support, AI-impersonation patterns (cloned voice, "this is your son", "new number"), impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies.`;
+Look for: urgency/fear tactics, fake bank or delivery alerts, prize/lottery scams, OTP requests, fake job offers, romance scams, crypto investment fraud, fake brand-partnership offers, fake Meta/Google/Apple/bank support, AI-impersonation patterns (cloned voice, "this is your son", "new number"), impersonation of trusted brands, requests for money or personal info, and grammar inconsistencies. Be especially alert to African-context scams: mobile money fraud (M-Pesa, EcoCash, Airtel Money, MoMo — fake reversals, "I sent money by mistake", PIN requests), fake government grant/bursary messages (SASSA, NSFAS) demanding fees, and advance-fee / 419 fraud (inheritance, next-of-kin, fund-release schemes requiring an upfront fee).`;
 }
 
 function clampStrArr(value: unknown, max: number): string[] {
